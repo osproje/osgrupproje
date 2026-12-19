@@ -29,9 +29,17 @@ static atomic_bool monitor_running = false;
 static atomic_long detected_count = 0;
 
 /* Son bildirilen kilitlenme kümesinin imzası (ölü iş parçacıklarının bit
- * kümesi). Aynı kilitlenme sürerken tekrar tekrar raporlanmasın diye
- * saklanır; küme boşalınca sıfırlanır ve yeni bir kilitlenmeye izin verilir. */
+ * kümesi) ve o raporda her iş parçacığının seq değeri. Aynı küme tekrar
+ * görülse bile seq değişmişse (kurban kilitlerini bırakıp aynı ikiliyle
+ * yeniden kilitlenmiş demektir) bu YENİ bir kilitlenmedir; yalnızca küme
+ * ve seq'lerin ikisi de aynıysa "zaten raporlandı" sayılır. Küme boşalınca
+ * imza sıfırlanır. */
 static unsigned long long last_reported_signature;
+static unsigned long      reported_seq[MAX_THREADS];
+
+/* Kurtarma sırasında döngüdeki hep aynı iş parçacığının kurban seçilmemesi
+ * için döner sayaç (bkz. report_lock_cycle_and_recover). */
+static atomic_long victim_round = 0;
 
 /* n elemanlı anlık görüntüden (snap_wait, snap_owner) "canlı" kümesini
  * hesaplar: beklemeyen herkes canlıdır; WAIT_LOCK'ta bekleyen, kilidin
@@ -138,7 +146,12 @@ static void report_lock_cycle_and_recover(const WaitState *snap, const int *owne
         }
         log_event("IZLEYICI", "Kilit dongusu tespit edildi: %s", line);
 
-        int victim_tid = path[cycle_start_idx];
+        /* Döngüde hep aynı iş parçacığı kaybetmesin diye kurbanı döngü
+         * içinde sırayla seçiyoruz (her çağrıda bir ileri kayan sayaç). */
+        int cycle_len = len - cycle_start_idx;
+        long round = atomic_fetch_add(&victim_round, 1);
+        int victim_idx = cycle_start_idx + (int)(round % cycle_len);
+        int victim_tid = path[victim_idx];
         atomic_store(&g_cfg.threads[victim_tid].victim, true);
         log_event("IZLEYICI", "%s kurban secildi: kilitlerini birakip yeniden deneyecek",
                    g_cfg.threads[victim_tid].name);
@@ -231,12 +244,27 @@ static void scan_tick(void)
         }
     }
 
-    if (dead2 == last_reported_signature) return; /* aynı kilitlenme zaten raporlandı */
+    if (dead2 == last_reported_signature) {
+        /* Aynı iş parçacığı kümesi ölü görünüyor; ama kurban kilitlerini
+         * bırakıp aynı ikiliyle yeniden kilitlenmiş olabilir (deney 3'te
+         * sık görülür). seq'ler de aynıysa gerçekten süregelen, önceden
+         * raporlanmış kilitlenmedir; herhangi biri değiştiyse YENİ bir
+         * kilitlenme epizodudur ve tekrar raporlanıp kurban seçilmelidir. */
+        bool same_episode = true;
+        for (int i = 0; i < n; i++) {
+            if ((dead2 & (1ULL << i)) && snap2[i].seq != reported_seq[i]) {
+                same_episode = false;
+                break;
+            }
+        }
+        if (same_episode) return;
+    }
 
     atomic_fetch_add(&detected_count, 1);
     report_blocked_and_contention(snap2, n, dead2);
     report_lock_cycle_and_recover(snap2, owner2, n, dead2);
     last_reported_signature = dead2;
+    for (int i = 0; i < n; i++) reported_seq[i] = snap2[i].seq;
 }
 
 /* İzleyici iş parçacığının gövdesi: 200 ms'yi 20 ms'lik parçalara bölerek
@@ -270,6 +298,8 @@ bool dl_start(void)
     pthread_mutex_unlock(&dl_mutex);
 
     last_reported_signature = 0;
+    for (int i = 0; i < MAX_THREADS; i++) reported_seq[i] = 0;
+    atomic_store(&victim_round, 0);
     atomic_store(&detected_count, 0);
     atomic_store(&monitor_running, true);
 
