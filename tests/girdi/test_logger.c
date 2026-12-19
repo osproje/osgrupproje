@@ -32,7 +32,7 @@ static void *writer(void *arg)
 
     snprintf(who, sizeof who, "T%d", id);
     for (int i = 0; i < N_LINES; i++)
-        log_event(who, "sira %d", i);
+        log_event(who, "sıra %d", i);
     return NULL;
 }
 
@@ -75,7 +75,7 @@ int main(void)
             continue;
         }
         total++;
-        if (sscanf(line, "[%ld.%3ld] T%d sira %d\n%n", &sec, &ms, &tid, &seq, &used) != 4 ||
+        if (sscanf(line, "[%ld.%3ld] T%d sıra %d\n%n", &sec, &ms, &tid, &seq, &used) != 4 ||
             used == 0 || tid < 0 || tid >= N_THREADS) {
             bad++;
             continue;

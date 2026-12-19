@@ -26,9 +26,9 @@ timeout 30 "$BIN" "$CFG" -q > "$OUT" 2>&1
 rc=$?
 sure_ms=$(( ($(date +%s%N) - bas) / 1000000 ))
 
-dl=$(sed -nE 's/^Kilitlenme sayisi[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$OUT")
-kurban=$(sed -nE 's/^Kurban secilme sayisi[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$OUT")
-bloke=$(grep -c "IZLEYICI Bloke is parcaciklari" "$LOG" 2>/dev/null)
+dl=$(sed -nE 's/^Kilitlenme sayısı[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$OUT")
+kurban=$(sed -nE 's/^Kurban seçilme sayısı[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$OUT")
+bloke=$(grep -c "İZLEYİCİ Bloke iş parçacıkları" "$LOG" 2>/dev/null)
 tutarsiz=$(grep -cE "^  [A-Z].* HATA$" "$OUT")
 
 echo "  çıkış=$rc süre=${sure_ms}ms kilitlenme=${dl:-?} kurban=${kurban:-?} rapor=${bloke:-?}"

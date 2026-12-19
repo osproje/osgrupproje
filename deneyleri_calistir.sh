@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# deneyleri_calistir.sh — configs/deney1..5.txt'i sirayla ./proje ile
-# calistirir, tam ciktiyi sonuclar/tam/ altina (yerel inceleme icin,
-# repoya eklenmez), ilk 40 satir + performans tablosundan olusan kisa
-# ozeti sonuclar/deneyN_ozet.txt olarak (repoya eklenebilir) kaydeder.
+# deneyleri_calistir.sh — configs/deney1..5.txt'yi sırayla ./proje ile
+# çalıştırır, tam çıktıyı sonuclar/tam/ altına (yerel inceleme için,
+# repoya eklenmez), ilk 40 satır + performans tablosundan oluşan kısa
+# özeti sonuclar/deneyN_ozet.txt olarak (repoya eklenebilir) kaydeder.
 # Sahibi: Kişi 3.
 set -uo pipefail
 
@@ -12,18 +12,18 @@ cd "$REPO_ROOT"
 BIN="./proje"
 CONFIG_DIR="configs"
 OUT_DIR="sonuclar"
-FULL_LOG_DIR="$OUT_DIR/tam"   # yalnizca yerel inceleme icindir, commit'lenmez
-TIMEOUT_S=90                  # her deney t:60 kullanir; guvenlik payi
+FULL_LOG_DIR="$OUT_DIR/tam"   # yalnızca yerel inceleme içindir, commit'lenmez
+TIMEOUT_S=90                  # her deney t:60 kullanır; güvenlik payı
 
 mkdir -p "$OUT_DIR" "$FULL_LOG_DIR"
 
 if [ ! -x "$BIN" ]; then
-    echo "proje derlenmemis, 'make' calistiriliyor..."
+    echo "proje derlenmemiş, 'make' çalıştırılıyor..."
     make
 fi
 
 if [ ! -x "$BIN" ]; then
-    echo "HATA: $BIN olusturulamadi, once derleme hatasini giderin." >&2
+    echo "HATA: $BIN oluşturulamadı, önce derleme hatasını giderin." >&2
     exit 1
 fi
 
@@ -32,12 +32,12 @@ basarisiz=0
 for i in 1 2 3 4 5; do
     cfg="$CONFIG_DIR/deney${i}.txt"
     if [ ! -f "$cfg" ]; then
-        echo "UYARI: $cfg bulunamadi, deney $i atlaniyor." >&2
+        echo "UYARI: $cfg bulunamadı, deney $i atlanıyor." >&2
         basarisiz=1
         continue
     fi
 
-    echo "=== Deney $i calisiyor ($cfg, en fazla ${TIMEOUT_S} sn) ==="
+    echo "=== Deney $i çalışıyor ($cfg, en fazla ${TIMEOUT_S} sn) ==="
     full_log="$FULL_LOG_DIR/deney${i}_tam.log"
     ozet="$OUT_DIR/deney${i}_ozet.txt"
 
@@ -45,28 +45,28 @@ for i in 1 2 3 4 5; do
         echo "  bitti -> $full_log"
     else
         rc=$?
-        echo "  UYARI: deney $i cikis kodu $rc ile bitti (zaman asimi ya da hata olabilir)" >&2
+        echo "  UYARI: deney $i çıkış kodu $rc ile bitti (zaman aşımı ya da hata olabilir)" >&2
         basarisiz=1
     fi
 
     {
         echo "# Deney $i -- $cfg"
         echo
-        echo "## Ciktinin basi (ilk 40 satir)"
+        echo "## Çıktının başı (ilk 40 satır)"
         head -n 40 "$full_log" 2>/dev/null
         echo
         echo "## Performans raporu"
         awk '/PERFORMANS RAPORU/,/^===+$/' "$full_log" 2>/dev/null
     } > "$ozet"
 
-    echo "  ozet -> $ozet"
+    echo "  özet -> $ozet"
 done
 
 echo
 if [ "$basarisiz" -eq 0 ]; then
-    echo "Tum deneyler tamamlandi. Kisa ozetler icin sonuclar/deneyN_ozet.txt dosyalarina bakin."
+    echo "Tüm deneyler tamamlandı. Kısa özetler için sonuclar/deneyN_ozet.txt dosyalarına bakın."
 else
-    echo "Bazi deneylerde sorun olustu, yukaridaki uyarilara bakin."
+    echo "Bazı deneylerde sorun oluştu, yukarıdaki uyarılara bakın."
 fi
 
 exit "$basarisiz"

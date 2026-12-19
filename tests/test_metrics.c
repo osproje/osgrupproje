@@ -66,23 +66,23 @@ int main(int argc, char **argv)
     g_cfg.threads[2].stats.consumed = 48;
     g_cfg.threads[2].stats.victim_count = 2;
 
-    printf("metrics_report cagriliyor...\n");
+    printf("metrics_report çağrılıyor...\n");
     metrics_start();
     metrics_report(&g_cfg, csv_path);
 
     FILE *f = fopen(csv_path, "r");
-    check("CSV dosyasi olusturuldu", f != NULL);
+    check("CSV dosyası oluşturuldu", f != NULL);
     if (f != NULL) {
         char header[1024];
         char row[1024];
         bool has_header = (fgets(header, sizeof(header), f) != NULL);
         bool has_row = (fgets(row, sizeof(row), f) != NULL);
-        check("CSV basligi yazildi", has_header
+        check("CSV başlığı yazıldı", has_header
               && strstr(header, "uretici_verimi_oge_sn") != NULL
               && strstr(header, "tuketim_verimi_oge_sn") != NULL);
-        check("CSV veri satiri yazildi", has_row);
+        check("CSV veri satırı yazıldı", has_row);
         if (has_row) {
-            check("veri satirinda toplam_uretilen=100 var", strstr(row, ",100,") != NULL);
+            check("veri satırında toplam_uretilen=100 var", strstr(row, ",100,") != NULL);
             /* Başlıktaki sıraya göre üretici ve tüketim verimini oku: süre
              * aynı olduğundan oranları 100 (yalnızca P1) / 143 (C1+C2) olmalı. */
             double uretici = -1, tuketim = -1;
@@ -99,7 +99,7 @@ int main(int argc, char **argv)
                 r = strtok_r(NULL, ",\n", &rs);
             }
             double oran = tuketim > 0 ? uretici / tuketim : -1;
-            check("uretici verimi / tuketim verimi = 100/143",
+            check("üretici verimi / tüketim verimi = 100/143",
                   oran > 100.0 / 143.0 - 0.001 && oran < 100.0 / 143.0 + 0.001);
         }
         fclose(f);
@@ -116,14 +116,14 @@ int main(int argc, char **argv)
     } else {
         perror(csv_path);
     }
-    check("ikinci cagridan sonra tek baslik + iki veri satiri (3 satir)", line_count == 3);
+    check("ikinci çağrıdan sonra tek başlık + iki veri satırı (3 satır)", line_count == 3);
 
     remove(csv_path);
 
     if (failures == 0) {
-        printf("\nTUM TESTLER GECTI\n");
+        printf("\nTÜM TESTLER GEÇTİ\n");
         return 0;
     }
-    printf("\n%d TEST BASARISIZ\n", failures);
+    printf("\n%d TEST BAŞARISIZ\n", failures);
     return 1;
 }

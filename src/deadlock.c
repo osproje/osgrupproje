@@ -167,7 +167,7 @@ static void report_lock_cycle_and_recover(const WaitState *snap, const int *owne
                              g_cfg.buffers[path_buf[k]].name,
                              g_cfg.threads[owner_tid].name);
         }
-        log_event("IZLEYICI", "Kilit dongusu tespit edildi: %s", line);
+        log_event("İZLEYİCİ", "Kilit döngüsü tespit edildi: %s", line);
 
         /* Döngüde hep aynı iş parçacığı kaybetmesin diye kurbanı döngü
          * içinde sırayla seçiyoruz (her çağrıda bir ileri kayan sayaç). */
@@ -176,14 +176,14 @@ static void report_lock_cycle_and_recover(const WaitState *snap, const int *owne
         int victim_idx = cycle_start_idx + (int)(round % cycle_len);
         int victim_tid = path[victim_idx];
         atomic_store(&g_cfg.threads[victim_tid].victim, true);
-        log_event("IZLEYICI", "%s kurban secildi: kilitlerini birakip yeniden deneyecek",
+        log_event("İZLEYİCİ", "%s kurban seçildi: kilitlerini bırakıp yeniden deneyecek",
                    g_cfg.threads[victim_tid].name);
     }
 
     if (!found_cycle) {
-        log_event("IZLEYICI",
-                   "Kilitlenme tampon beklemelerinden olusuyor (kilit dongusu yok), "
-                   "kurtarma yapilamiyor; bir kez raporlandi");
+        log_event("İZLEYİCİ",
+                   "Kilitlenme tampon beklemelerinden oluşuyor (kilit döngüsü yok), "
+                   "kurtarma yapılamıyor; bir kez raporlandı");
     }
 }
 
@@ -200,7 +200,7 @@ static void report_blocked_and_contention(const WaitState *snap, int n, unsigned
                          (off == 0 ? "" : ", "), g_cfg.threads[i].name);
         if (off >= (int)sizeof(line)) break;
     }
-    log_event("IZLEYICI", "Bloke is parcaciklari: %s", line);
+    log_event("İZLEYİCİ", "Bloke iş parçacıkları: %s", line);
 
     for (int b = 0; b < g_cfg.buffer_count; b++) {
         int waiters = 0;
@@ -208,7 +208,7 @@ static void report_blocked_and_contention(const WaitState *snap, int n, unsigned
             if (snap[i].kind == WAIT_LOCK && snap[i].buf == b) waiters++;
         }
         if (waiters >= 2) {
-            log_event("IZLEYICI", "Kaynak cekismesi: %s kilidi icin %d is parcacigi bekliyor",
+            log_event("İZLEYİCİ", "Kaynak çekişmesi: %s kilidi için %d iş parçacığı bekliyor",
                        g_cfg.buffers[b].name, waiters);
         }
     }

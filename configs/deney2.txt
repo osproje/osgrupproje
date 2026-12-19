@@ -1,5 +1,5 @@
-// Deney 2: Yuksek yuk. 10 uretici, 10 tuketici, A[20], t:60.
-// Beklenen: kilitlenme yok, cekisme deney 1'den fazla, en fazla ~1000 oge/sn.
+// Deney 2: Yüksek yük. 10 üretici, 10 tüketici, A[20], t:60.
+// Beklenen: kilitlenme yok, çekişme deney 1'den fazla, en fazla ~1000 öğe/sn.
 A[20]
 t:60
 

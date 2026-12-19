@@ -1,11 +1,11 @@
-// Deney 5: Dongusel bagimlilik (tuzak). 2 uretici (100 ms), 10 tuketici
+// Deney 5: Döngüsel bağımlılık (tuzak). 2 üretici (100 ms), 10 tüketici
 // (10 ms), A[5], B[5], t:60.
-// Tum ureticiler A uretir; 2 tuketici (C1,C2) A'yi tuketir ve B uretir;
-// 6 tuketici (C3..C8) B'yi tuketir ve A uretir; 2 tuketici (C9,C10) A'yi
-// tuketir (B'ye yazmaz).
-// A ve B arasinda gorunurde bir bagimlilik dongusu var ama P1/P2 ve
-// C9/C10 dongunun disinda canli oldugundan sistem kilitlenmemeli
-// (izleyici burada alarm VERMEMELI).
+// Tüm üreticiler A üretir; 2 tüketici (C1,C2) A'yı tüketir ve B üretir;
+// 6 tüketici (C3..C8) B'yi tüketir ve A üretir; 2 tüketici (C9,C10) A'yı
+// tüketir (B'ye yazmaz).
+// A ve B arasında görünürde bir bağımlılık döngüsü var ama P1/P2 ve
+// C9/C10 döngünün dışında canlı olduğundan sistem kilitlenmemeli
+// (izleyici burada alarm VERMEMELİ).
 A[5]
 B[5]
 t:60

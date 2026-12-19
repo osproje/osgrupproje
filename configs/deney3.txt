@@ -1,8 +1,8 @@
-// Deney 3: Kilitlenme. 4 uretici, 5 tuketici, A[5], B[5], t:60.
-// Is parcacigi yapisi kilitlenmeyi yapay olarak olusturacak sekilde
-// tasarlandi: 9 is parcaciginin hepsi A ve B kilitlerini zit sirada alir
-// (P1..P4 -> A,B sirasi; C1..C5 -> B,A sirasi), bkz. "#" satirlari.
-// Beklenen: cok sayida kilit dongusu, izleyici tarafindan loglanmali.
+// Deney 3: Kilitlenme. 4 üretici, 5 tüketici, A[5], B[5], t:60.
+// İş parçacığı yapısı kilitlenmeyi yapay olarak oluşturacak şekilde
+// tasarlandı: 9 iş parçacığının hepsi A ve B kilitlerini zıt sırada alır
+// (P1..P4 -> A,B sırası; C1..C5 -> B,A sırası), bkz. "#" satırları.
+// Beklenen: çok sayıda kilit döngüsü, izleyici tarafından loglanmalı.
 A[5]
 B[5]
 t:60

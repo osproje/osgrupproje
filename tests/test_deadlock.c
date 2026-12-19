@@ -14,8 +14,8 @@
 #include <stdio.h>
 #include <string.h>
 
-/* main.c henüz bu testin parçası değil; extern g_cfg/g_stop'u burada
- * tanımlıyoruz ki deadlock.c bağlansın. */
+/* main.c bu teste bağlanmaz; extern g_cfg/g_stop'u burada tanımlıyoruz
+ * ki deadlock.c bağlansın. */
 Config      g_cfg;
 atomic_bool g_stop = false;
 
@@ -45,7 +45,7 @@ static void reset_cfg(void)
  * P1 (A sahibi) B'yi bekliyor; C2 (B sahibi) A'yı bekliyor. Alarm ÇIKMALI. */
 static void senaryo_2li_dongu(void)
 {
-    printf("Senaryo 1: 2'li kilit dongusu\n");
+    printf("Senaryo 1: 2'li kilit döngüsü\n");
     reset_cfg();
     g_cfg.buffer_count = 2;
     strcpy(g_cfg.buffers[0].name, "A");
@@ -55,10 +55,10 @@ static void senaryo_2li_dongu(void)
     strcpy(g_cfg.threads[1].name, "C2");
 
     dl_start();
-    dl_stop(); /* gercek izleyici thread'ini hemen durdur: durumu sifirlar,
-                * taramayi yalnizca asagidaki dl_test_scan_once() yapar
-                * (yoksa izleyici thread'i de ayni anda tarayip cift
-                * sayim/veri yarisina yol acardi). */
+    dl_stop(); /* gerçek izleyici iş parçacığını hemen durdur: durumu sıfırlar,
+                * taramayı yalnızca aşağıdaki dl_test_scan_once() yapar
+                * (yoksa izleyici iş parçacığı da aynı anda tarayıp çift
+                * sayıma/veri yarışına yol açardı). */
     dl_acquired(0, 0); /* P1 -> A */
     dl_acquired(1, 1); /* C2 -> B */
     dl_wait_begin(0, WAIT_LOCK, 1); /* P1, B'yi bekliyor */
@@ -69,7 +69,7 @@ static void senaryo_2li_dongu(void)
     long after = dl_count();
 
     check("kilitlenme tespit edildi (dl_count arttı)", after == before + 1);
-    check("P1 ya da C2 kurban secildi",
+    check("P1 ya da C2 kurban seçildi",
           atomic_load(&g_cfg.threads[0].victim) || atomic_load(&g_cfg.threads[1].victim));
     dl_stop();
 }
@@ -78,7 +78,7 @@ static void senaryo_2li_dongu(void)
  * sahibi), T2->buf0(T0 sahibi). Alarm ÇIKMALI. */
 static void senaryo_3lu_dongu(void)
 {
-    printf("Senaryo 2: 3'lu kilit dongusu\n");
+    printf("Senaryo 2: 3'lü kilit döngüsü\n");
     reset_cfg();
     g_cfg.buffer_count = 3;
     strcpy(g_cfg.buffers[0].name, "A");
@@ -90,10 +90,10 @@ static void senaryo_3lu_dongu(void)
     strcpy(g_cfg.threads[2].name, "T2");
 
     dl_start();
-    dl_stop(); /* gercek izleyici thread'ini hemen durdur: durumu sifirlar,
-                * taramayi yalnizca asagidaki dl_test_scan_once() yapar
-                * (yoksa izleyici thread'i de ayni anda tarayip cift
-                * sayim/veri yarisina yol acardi). */
+    dl_stop(); /* gerçek izleyici iş parçacığını hemen durdur: durumu sıfırlar,
+                * taramayı yalnızca aşağıdaki dl_test_scan_once() yapar
+                * (yoksa izleyici iş parçacığı da aynı anda tarayıp çift
+                * sayıma/veri yarışına yol açardı). */
     dl_acquired(0, 0);
     dl_acquired(1, 1);
     dl_acquired(2, 2);
@@ -109,7 +109,7 @@ static void senaryo_3lu_dongu(void)
     bool bir_kurban = atomic_load(&g_cfg.threads[0].victim)
                     || atomic_load(&g_cfg.threads[1].victim)
                     || atomic_load(&g_cfg.threads[2].victim);
-    check("dongudeki uc is parcacigindan biri kurban secildi", bir_kurban);
+    check("döngüdeki üç iş parçacığından biri kurban seçildi", bir_kurban);
     dl_stop();
 }
 
@@ -117,7 +117,7 @@ static void senaryo_3lu_dongu(void)
  * hiçbir şey beklemiyor (canlı) -> T0 de canlı sayılmalı. Alarm ÇIKMAMALI. */
 static void senaryo_dongu_yok(void)
 {
-    printf("Senaryo 3: dongu yok\n");
+    printf("Senaryo 3: döngü yok\n");
     reset_cfg();
     g_cfg.buffer_count = 1;
     strcpy(g_cfg.buffers[0].name, "A");
@@ -126,10 +126,10 @@ static void senaryo_dongu_yok(void)
     strcpy(g_cfg.threads[1].name, "T1");
 
     dl_start();
-    dl_stop(); /* gercek izleyici thread'ini hemen durdur: durumu sifirlar,
-                * taramayi yalnizca asagidaki dl_test_scan_once() yapar
-                * (yoksa izleyici thread'i de ayni anda tarayip cift
-                * sayim/veri yarisina yol acardi). */
+    dl_stop(); /* gerçek izleyici iş parçacığını hemen durdur: durumu sıfırlar,
+                * taramayı yalnızca aşağıdaki dl_test_scan_once() yapar
+                * (yoksa izleyici iş parçacığı da aynı anda tarayıp çift
+                * sayıma/veri yarışına yol açardı). */
     dl_acquired(1, 0);              /* T1, A'nin sahibi */
     dl_wait_begin(0, WAIT_LOCK, 0); /* T0, A'yi bekliyor */
     /* T1 beklemiyor: WAIT_NONE (varsayılan) */
@@ -138,8 +138,8 @@ static void senaryo_dongu_yok(void)
     dl_test_scan_once();
     long after = dl_count();
 
-    check("kilitlenme tespit edilmedi (dl_count degismedi)", after == before);
-    check("hicbir is parcacigi kurban secilmedi",
+    check("kilitlenme tespit edilmedi (dl_count değişmedi)", after == before);
+    check("hiçbir iş parçacığı kurban seçilmedi",
           !atomic_load(&g_cfg.threads[0].victim) && !atomic_load(&g_cfg.threads[1].victim));
     dl_stop();
 }
@@ -150,7 +150,7 @@ static void senaryo_dongu_yok(void)
  * okur, bloke değil) döngüyü kırar. Alarm ÇIKMAMALI. */
 static void senaryo_deney5_tuzagi(void)
 {
-    printf("Senaryo 4: deney 5 benzeri tampon dongusu (tuzak)\n");
+    printf("Senaryo 4: deney 5 benzeri tampon döngüsü (tuzak)\n");
     reset_cfg();
     g_cfg.buffer_count = 2;
     strcpy(g_cfg.buffers[0].name, "A");
@@ -159,27 +159,27 @@ static void senaryo_deney5_tuzagi(void)
 
     strcpy(g_cfg.threads[0].name, "P");
     g_cfg.threads[0].is_producer = true;
-    g_cfg.threads[0].out_buf = 0; /* yalnizca A uretir, bloke degil */
+    g_cfg.threads[0].out_buf = 0; /* yalnızca A üretir, bloke değil */
 
     strcpy(g_cfg.threads[1].name, "C1");
-    g_cfg.threads[1].in_buf = 0;  /* A'yi tuketir */
-    g_cfg.threads[1].out_buf = 1; /* B'yi uretir */
+    g_cfg.threads[1].in_buf = 0;  /* A'yı tüketir */
+    g_cfg.threads[1].out_buf = 1; /* B'yi üretir */
 
     strcpy(g_cfg.threads[2].name, "C2");
-    g_cfg.threads[2].in_buf = 1;  /* B'yi tuketir */
-    g_cfg.threads[2].out_buf = 0; /* A'yi uretir */
+    g_cfg.threads[2].in_buf = 1;  /* B'yi tüketir */
+    g_cfg.threads[2].out_buf = 0; /* A'yı üretir */
 
     strcpy(g_cfg.threads[3].name, "C3");
-    g_cfg.threads[3].in_buf = 1;  /* yalnizca B'yi okur, bloke degil */
+    g_cfg.threads[3].in_buf = 1;  /* yalnızca B'yi okur, bloke değil */
     g_cfg.threads[3].out_buf = NO_BUFFER;
 
     dl_start();
-    dl_stop(); /* gercek izleyici thread'ini hemen durdur: durumu sifirlar,
-                * taramayi yalnizca asagidaki dl_test_scan_once() yapar
-                * (yoksa izleyici thread'i de ayni anda tarayip cift
-                * sayim/veri yarisina yol acardi). */
-    /* P ve C3 calisiyor (WAIT_NONE, varsayilan). C1, A bos oldugu icin
-     * bekliyor; C2, B dolu oldugu icin (kapasite doldu) bekliyor. */
+    dl_stop(); /* gerçek izleyici iş parçacığını hemen durdur: durumu sıfırlar,
+                * taramayı yalnızca aşağıdaki dl_test_scan_once() yapar
+                * (yoksa izleyici iş parçacığı da aynı anda tarayıp çift
+                * sayıma/veri yarışına yol açardı). */
+    /* P ve C3 çalışıyor (WAIT_NONE, varsayılan). C1, A boş olduğu için
+     * bekliyor; C2, B dolu olduğu için (kapasite doldu) bekliyor. */
     dl_wait_begin(1, WAIT_NOT_EMPTY, 0); /* C1, A'da veri bekliyor */
     dl_wait_begin(2, WAIT_NOT_FULL, 1);  /* C2, B'de yer bekliyor */
 
@@ -187,8 +187,8 @@ static void senaryo_deney5_tuzagi(void)
     dl_test_scan_once();
     long after = dl_count();
 
-    check("kilitlenme tespit edilmedi (P ve C3 dongu disinda canli)", after == before);
-    check("hicbir is parcacigi kurban secilmedi",
+    check("kilitlenme tespit edilmedi (P ve C3 döngü dışında canlı)", after == before);
+    check("hiçbir iş parçacığı kurban seçilmedi",
           !atomic_load(&g_cfg.threads[0].victim) && !atomic_load(&g_cfg.threads[1].victim)
           && !atomic_load(&g_cfg.threads[2].victim) && !atomic_load(&g_cfg.threads[3].victim));
     dl_stop();
@@ -200,7 +200,7 @@ static void senaryo_deney5_tuzagi(void)
  * artmalı, yoksa izleyici programı süresiz takılı bırakır. */
 static void senaryo_ayni_ikili_tekrar_kilitlenir(void)
 {
-    printf("Senaryo 5: ayni ikili kurtarmadan sonra tekrar kilitleniyor\n");
+    printf("Senaryo 5: aynı ikili kurtarmadan sonra tekrar kilitleniyor\n");
     reset_cfg();
     g_cfg.buffer_count = 2;
     strcpy(g_cfg.buffers[0].name, "A");
@@ -222,9 +222,9 @@ static void senaryo_ayni_ikili_tekrar_kilitlenir(void)
     long twice = dl_count();
     check("ilk kilitlenme tespit edildi", twice == once + 1);
 
-    /* Kurban (sync.c'de olacagi gibi) kilitlerini birakip beklemeyi
-     * bitirir, sonra ayni iki kilidi yine ters sirada alip tekrar
-     * birbirini bekler. dl_wait_end/dl_wait_begin seq'i artirir. */
+    /* Kurban (sync.c'de olacağı gibi) kilitlerini bırakıp beklemeyi
+     * bitirir, sonra aynı iki kilidi yine ters sırada alıp tekrar
+     * birbirini bekler. dl_wait_end/dl_wait_begin seq'i artırır. */
     dl_wait_end(0);
     dl_wait_end(1);
     dl_released(0, 0);
@@ -238,7 +238,7 @@ static void senaryo_ayni_ikili_tekrar_kilitlenir(void)
     long before2 = dl_count();
     dl_test_scan_once();
     long after2 = dl_count();
-    check("ayni ikili tekrar kilitlenince de yeni kilitlenme sayildi (eski hata: sayilmiyordu)",
+    check("aynı ikili tekrar kilitlenince de yeni kilitlenme sayıldı (eski hata: sayılmıyordu)",
           after2 == before2 + 1);
 }
 
@@ -251,9 +251,9 @@ int main(void)
     senaryo_ayni_ikili_tekrar_kilitlenir();
 
     if (failures == 0) {
-        printf("\nTUM TESTLER GECTI\n");
+        printf("\nTÜM TESTLER GEÇTİ\n");
         return 0;
     }
-    printf("\n%d TEST BASARISIZ\n", failures);
+    printf("\n%d TEST BAŞARISIZ\n", failures);
     return 1;
 }

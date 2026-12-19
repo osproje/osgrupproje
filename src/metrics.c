@@ -25,7 +25,7 @@ void metrics_report(const Config *cfg, const char *csv_path)
     long long end_ns = now_ns();
     double elapsed_s = (double)(end_ns - g_start_ns) / 1e9;
     if (elapsed_s <= 0.0) {
-        elapsed_s = (double)cfg->duration_s; /* now_ns henüz uygulanmadıysa yedek */
+        elapsed_s = (double)cfg->duration_s; /* süre ölçülemediyse yedek */
     }
 
     long total_produced = 0, total_consumed = 0;
@@ -75,20 +75,23 @@ void metrics_report(const Config *cfg, const char *csv_path)
 
     /* ---------- Ekrana tablo ---------- */
     printf("\n==================== PERFORMANS RAPORU ====================\n");
-    printf("Sure                     : %.2f sn (yapilandirma: %d sn)\n", elapsed_s, cfg->duration_s);
-    printf("Toplam uretilen          : %ld\n", total_produced);
-    printf("Toplam tuketilen         : %ld\n", total_consumed);
-    printf("Uretici verimi           : %.2f oge/sn\n", producer_throughput);
-    printf("Tuketim verimi           : %.2f oge/sn\n", throughput);
-    printf("Ortalama bekleme (tum)   : %.3f ms\n", avg_wait_ms);
+    printf("Süre                     : %.2f sn (yapılandırma: %d sn)\n", elapsed_s, cfg->duration_s);
+    printf("Toplam üretilen          : %ld\n", total_produced);
+    printf("Toplam tüketilen         : %ld\n", total_consumed);
+    printf("Üretici verimi           : %.2f öğe/sn\n", producer_throughput);
+    printf("Tüketim verimi           : %.2f öğe/sn\n", throughput);
+    printf("Ortalama bekleme (tüm)   : %.3f ms\n", avg_wait_ms);
     printf("  - kilit bekleme ort.   : %.3f ms (%ld bekleme)\n", avg_lock_wait_ms, total_lock_waits);
-    printf("  - kosul bekleme ort.   : %.3f ms (%ld bekleme)\n", avg_cond_wait_ms, total_cond_waits);
-    printf("CPU kullanimi            : %.3f sn kullanici, %.3f sn sistem\n", cpu_user_s, cpu_sys_s);
-    printf("Kilitlenme sayisi        : %ld (%.2f / dakika)\n", dl, dl_per_min);
-    printf("Kurban secilme sayisi    : %ld\n", total_victims);
+    printf("  - koşul bekleme ort.   : %.3f ms (%ld bekleme)\n", avg_cond_wait_ms, total_cond_waits);
+    printf("CPU kullanımı            : %.3f sn kullanıcı, %.3f sn sistem\n", cpu_user_s, cpu_sys_s);
+    printf("Kilitlenme sayısı        : %ld (%.2f / dakika)\n", dl, dl_per_min);
+    printf("Kurban seçilme sayısı    : %ld\n", total_victims);
 
-    printf("\n-- Is parcacigi basina bloke sure --\n");
-    printf("%-8s %10s %10s %14s %14s\n", "Isim", "Uretilen", "Tuketilen", "Kilit(ms)", "Kosul(ms)");
+    /* Başlıklar Türkçe karakter (çok baytlı UTF-8) içerdiği için %-8s ile
+     * değil, veri satırlarının sütun genişliklerine elle hizalanmış sabit
+     * metin olarak yazılır (printf genişliği bayt sayar, harf saymaz). */
+    printf("\n-- İş parçacığı başına bloke süre --\n");
+    printf("İsim       Üretilen  Tüketilen      Kilit(ms)      Koşul(ms)\n");
     for (int i = 0; i < cfg->thread_count; i++) {
         const Worker *w = &cfg->threads[i];
         printf("%-8s %10ld %10ld %14.3f %14.3f\n",
@@ -96,8 +99,8 @@ void metrics_report(const Config *cfg, const char *csv_path)
                (double)w->stats.lock_wait_ns / 1e6, (double)w->stats.cond_wait_ns / 1e6);
     }
 
-    printf("\n-- Tampon basina cekisme --\n");
-    printf("%-8s %10s %10s %10s %12s\n", "Isim", "Ekleme", "Cikarma", "Kapasite", "Cekisme");
+    printf("\n-- Tampon başına çekişme --\n");
+    printf("İsim         Ekleme    Çıkarma   Kapasite      Çekişme\n");
     for (int i = 0; i < cfg->buffer_count; i++) {
         const Buffer *b = &cfg->buffers[i];
         printf("%-8s %10ld %10ld %10d %12ld\n",
@@ -106,7 +109,9 @@ void metrics_report(const Config *cfg, const char *csv_path)
     }
     printf("=============================================================\n\n");
 
-    /* ---------- CSV (ekleme kipinde; dosya yeni/boşsa önce başlık) ---------- */
+    /* ---------- CSV (ekleme kipinde; dosya yeni/boşsa önce başlık) ----------
+     * Sütun adları, tablo programlarında sorunsuz açılsın diye bilerek ASCII
+     * yazılır (Türkçe karaktersiz). */
     if (csv_path == NULL) return;
 
     bool need_header = true;

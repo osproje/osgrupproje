@@ -1,5 +1,5 @@
-// Deney 1: Dusuk yuk. 2 uretici, 2 tuketici, A[6], t:60.
-// Beklenen: kilitlenme yok, en fazla ~200 oge/sn.
+// Deney 1: Düşük yük. 2 üretici, 2 tüketici, A[6], t:60.
+// Beklenen: kilitlenme yok, en fazla ~200 öğe/sn.
 A[6]
 t:60
 

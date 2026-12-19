@@ -1,6 +1,6 @@
-// Deney 4: Darbogaz. 4 uretici (50 ms), 10 tuketici (10 ms), A[5], t:60.
-// Beklenen: kilitlenme yok, tuketiciler cogu zaman bos tamponda bekler,
-// en fazla ~80 oge/sn (uretim hizi ile sinirli).
+// Deney 4: Darboğaz. 4 üretici (50 ms), 10 tüketici (10 ms), A[5], t:60.
+// Beklenen: kilitlenme yok, tüketiciler çoğu zaman boş tamponda bekler,
+// en fazla ~80 öğe/sn (üretim hızı ile sınırlı).
 A[5]
 t:60
 
