@@ -60,10 +60,14 @@ SyncResult sync_lock(Worker *w, Buffer *b)
 
         if (atomic_load(&g_stop))
             return SYNC_STOP;
-        if (atomic_exchange(&w->victim, false))
+        /* Kişi 1'in sync.c'si gibi: kurban sayacını sync_lock artırır. */
+        if (atomic_exchange(&w->victim, false)) {
+            w->stats.victim_count++;
             return SYNC_VICTIM;
+        }
         if (now_ns() - start > KURBAN_NS) {
             atomic_fetch_add(&g_sahte_kurban, 1);
+            w->stats.victim_count++;
             return SYNC_VICTIM;
         }
         ts = sonra(CLOCK_REALTIME, 20);

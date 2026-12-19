@@ -16,7 +16,6 @@ bool iki_kilit_kipi(const Worker *w)
  * tekrar kilitlenmeyi önler). Kilit: hiçbir kilit tutulmadan çağrılır. */
 static void kurban_bekle(Worker *w, unsigned *seed, const Buffer *beklenen)
 {
-    w->stats.victim_count++;
     log_event(w->name, "kilitlenme kurbanı seçildi (%s kilidini bekliyordu); "
               "kilitlerini bıraktı, yeniden deneyecek", beklenen->name);
     sleep_ms(1 + (int)(rand_r(seed) % 5));
