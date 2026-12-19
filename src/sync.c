@@ -1,35 +1,160 @@
-/* sync.c — Tampon kilitlerini alan/bırakan tek modül; ölçüm, log ve
- * kilitlenme izleyicisine (dl_*) bildirim burada yapılır.
- * Sahibi: Kişi 1. Şimdilik iskelet: gövdeler boş. */
+/* sync.c — Tampon kilitlerini alan/bırakan tek modül.
+ * Kilit alma/bırakma, koşul beklemesi, süre ölçümü, loglama ve kilitlenme
+ * izleyicisine (dl_*) bildirim yalnızca burada yapılır.
+ * Sahibi: Kişi 1.
+ *
+ * İzleyiciye bildirim sözleşmesi:
+ *   - dl_acquired, kilit gerçekten alındıktan SONRA çağrılır.
+ *   - dl_released, kilit gerçekten bırakılmadan ÖNCE çağrılır.
+ *   Böylece izleyicinin gördüğü "X kilidi T'de" bilgisi hiçbir an yanlış
+ *   bir sahibi göstermez (en kötü ihtimalle kısa süre "sahipsiz" görünür).
+ *
+ * Saatler: pthread_mutex_timedlock yalnızca CLOCK_REALTIME kabul eder;
+ * koşul değişkenleri ise buffer_init içinde CLOCK_MONOTONIC ile kurulur. */
 #include "common/ortak.h"
 
-/* w iş parçacığı adına b->mutex'i alır; bekleme süresini ölçer, loglar
- * ve dl_wait_begin/dl_acquired ile izleyiciye bildirir.
- * Kilit: SYNC_OK dönünce b->mutex çağıranın elindedir; aksi hâlde değildir.
- * TODO (Kişi 1). */
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#define LOCK_SLICE_MS 20   /* kilit beklemesinde g_stop/victim kontrol aralığı */
+#define COND_SLICE_MS 50   /* koşul beklemesinin en uzun süresi */
+
+/* Beklenmeyen bir pthread hatasında mesaj yazıp programı durdurur. Bu tür
+ * hatalar (EINVAL, EPERM, EDEADLK...) programlama hatasıdır; devam etmek
+ * tampon tutarlılığını bozar. Kilit: durumu fark etmez, geri dönmez. */
+_Noreturn static void pthread_fatal(const char *where, int rc)
+{
+    fprintf(stderr, "HATA: %s: %s\n", where, strerror(rc));
+    abort();
+}
+
+/* clk saatine göre şu andan ms milisaniye sonrasını mutlak zaman olarak
+ * döndürür (timedlock/timedwait için). Kilit: tutmaz. */
+static struct timespec deadline_after(clockid_t clk, int ms)
+{
+    struct timespec t;
+    if (clock_gettime(clk, &t) != 0) {
+        perror("clock_gettime");
+        abort();
+    }
+    t.tv_sec  += ms / 1000;
+    t.tv_nsec += (long)(ms % 1000) * 1000000L;
+    if (t.tv_nsec >= 1000000000L) {
+        t.tv_sec  += 1;
+        t.tv_nsec -= 1000000000L;
+    }
+    return t;
+}
+
+/* w iş parçacığı adına b->mutex'i alır.
+ * Önce trylock denenir. Kilit meşgulse b->contended artırılır, izleyiciye
+ * WAIT_LOCK beklemesi bildirilir ve LOCK_SLICE_MS'lik timedlock turlarına
+ * girilir. Her turdan önce g_stop (süre doldu) ve w->victim (kilitlenmeyi
+ * çözmek için kurban seçildi) kontrol edilir. Bekleme süresi w->stats'a yazılır.
+ * Dönüş: SYNC_OK  -> b->mutex çağıranın elindedir.
+ *        SYNC_STOP / SYNC_VICTIM -> kilit ALINMADI; victim bayrağı sıfırlandı.
+ * Kilit: girişte b->mutex tutulmaz (başka tampon kilitleri tutulabilir). */
 SyncResult sync_lock(Worker *w, Buffer *b)
 {
-    (void)w;
-    (void)b;
-    return SYNC_STOP;
+    int rc = pthread_mutex_trylock(&b->mutex);
+    if (rc == 0) {
+        dl_acquired(w->id, b->id);
+        log_event(w->name, "%s kilidini aldı", b->name);
+        return SYNC_OK;
+    }
+    if (rc != EBUSY)
+        pthread_fatal("pthread_mutex_trylock", rc);
+
+    /* Yavaş yol: kilit başkasında. */
+    atomic_fetch_add(&b->contended, 1);
+    dl_wait_begin(w->id, WAIT_LOCK, b->id);
+    long long t0 = now_ns();
+
+    SyncResult res;
+    for (;;) {
+        if (atomic_load(&g_stop)) {
+            res = SYNC_STOP;
+            break;
+        }
+        if (atomic_exchange(&w->victim, false)) {   /* oku ve sıfırla */
+            res = SYNC_VICTIM;
+            break;
+        }
+        struct timespec dl = deadline_after(CLOCK_REALTIME, LOCK_SLICE_MS);
+        rc = pthread_mutex_timedlock(&b->mutex, &dl);
+        if (rc == 0) {
+            res = SYNC_OK;
+            break;
+        }
+        if (rc != ETIMEDOUT)
+            pthread_fatal("pthread_mutex_timedlock", rc);
+    }
+
+    dl_wait_end(w->id);
+    w->stats.lock_waits++;
+    w->stats.lock_wait_ns += now_ns() - t0;
+
+    if (res == SYNC_OK) {
+        dl_acquired(w->id, b->id);
+        log_event(w->name, "%s kilidini aldı", b->name);
+    } else if (res == SYNC_VICTIM) {
+        w->stats.victim_count++;
+        log_event(w->name, "%s kilidini beklerken kurban seçildi, almadan dönüyor",
+                  b->name);
+    }
+    return res;
 }
 
-/* w iş parçacığı adına b->mutex'i bırakır, loglar ve dl_released çağırır.
- * Kilit: girişte b->mutex tutulur; çıkışta bırakılmıştır. TODO (Kişi 1). */
+/* w iş parçacığı adına b->mutex'i bırakır. İzleyiciye (dl_released) ve
+ * loga, kilit bırakılmadan ÖNCE bildirilir; böylece log sırası doğru kalır.
+ * Kilit: girişte b->mutex çağıranın elindedir; çıkışta bırakılmıştır. */
 void sync_unlock(Worker *w, Buffer *b)
 {
-    (void)w;
-    (void)b;
+    dl_released(w->id, b->id);
+    log_event(w->name, "%s kilidini bıraktı", b->name);
+    int rc = pthread_mutex_unlock(&b->mutex);
+    if (rc != 0)
+        pthread_fatal("pthread_mutex_unlock", rc);
 }
 
-/* b'nin kind koşul değişkeninde (not_full / not_empty) bekler; süreyi ölçer.
- * Her zaman while döngüsü içinde çağrılır (sahte uyanma).
- * Kilit: girişte ve çıkışta b->mutex tutulur (bekleme sırasında bırakılır).
- * TODO (Kişi 1). */
+/* b'nin kind koşulunda (WAIT_NOT_FULL -> not_full, WAIT_NOT_EMPTY -> not_empty)
+ * en fazla COND_SLICE_MS bekler. Bekleme sırasında kilit bırakıldığı için
+ * izleyiciye önce dl_released + dl_wait_begin, uyanınca dl_wait_end +
+ * dl_acquired bildirilir. Süre w->stats'a yazılır (her çağrı bir bekleme).
+ * Sinyal, zaman aşımı ya da sahte uyanma ayırt edilmez: çağıran koşulu
+ * her zaman while döngüsünde yeniden kontrol etmelidir.
+ * Dönüş: SYNC_OK ya da g_stop ise SYNC_STOP. Kurban bayrağına bakmaz.
+ * Kilit: girişte ve HER dönüşte b->mutex çağıranın elindedir. */
 SyncResult sync_wait(Worker *w, Buffer *b, WaitKind kind)
 {
-    (void)w;
-    (void)b;
-    (void)kind;
-    return SYNC_STOP;
+    if (atomic_load(&g_stop))
+        return SYNC_STOP;
+
+    pthread_cond_t *cv;
+    if (kind == WAIT_NOT_FULL)
+        cv = &b->not_full;
+    else if (kind == WAIT_NOT_EMPTY)
+        cv = &b->not_empty;
+    else
+        pthread_fatal("sync_wait: geçersiz bekleme türü", EINVAL);
+
+    dl_released(w->id, b->id);
+    dl_wait_begin(w->id, kind, b->id);
+    long long t0 = now_ns();
+
+    struct timespec dl = deadline_after(CLOCK_MONOTONIC, COND_SLICE_MS);
+    int rc = pthread_cond_timedwait(cv, &b->mutex, &dl);
+    if (rc != 0 && rc != ETIMEDOUT)
+        pthread_fatal("pthread_cond_timedwait", rc);
+
+    /* Buraya gelindiğinde kilit yeniden bizde. */
+    w->stats.cond_waits++;
+    w->stats.cond_wait_ns += now_ns() - t0;
+    dl_wait_end(w->id);
+    dl_acquired(w->id, b->id);
+
+    return atomic_load(&g_stop) ? SYNC_STOP : SYNC_OK;
 }
