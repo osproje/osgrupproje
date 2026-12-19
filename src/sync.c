@@ -20,7 +20,7 @@
 #include <time.h>
 
 #define LOCK_SLICE_MS 20   /* kilit beklemesinde g_stop/victim kontrol aralığı */
-#define COND_SLICE_MS 50   /* koşul beklemesinin en uzun süresi */
+#define COND_SLICE_MS 50   /* koşul beklemesinde g_stop kontrol aralığı */
 
 /* Beklenmeyen bir pthread hatasında mesaj yazıp programı durdurur. Bu tür
  * hatalar (EINVAL, EPERM, EDEADLK...) programlama hatasıdır; devam etmek
@@ -124,13 +124,28 @@ void sync_unlock(Worker *w, Buffer *b)
         pthread_fatal("pthread_mutex_unlock", rc);
 }
 
+/* Beklenen koşul hâlâ sağlanmıyor mu? (WAIT_NOT_FULL için tampon dolu,
+ * WAIT_NOT_EMPTY için tampon boş ise true.) Kilit: b->mutex çağıranın elindedir. */
+static bool still_blocked(const Buffer *b, WaitKind kind)
+{
+    return kind == WAIT_NOT_FULL ? buffer_is_full(b) : buffer_is_empty(b);
+}
+
 /* b'nin kind koşulunda (WAIT_NOT_FULL -> not_full, WAIT_NOT_EMPTY -> not_empty)
- * en fazla COND_SLICE_MS bekler. Bekleme sırasında kilit bırakıldığı için
- * izleyiciye önce dl_released + dl_wait_begin, uyanınca dl_wait_end +
- * dl_acquired bildirilir. Beklenen süre w->stats.cond_wait_ns'e eklenir;
- * bekleme SAYISI (cond_waits) burada değil, buffer_put/buffer_get'te ilk
- * beklemede bir kez artırılır.
- * Sinyal, zaman aşımı ya da sahte uyanma ayırt edilmez: çağıran koşulu
+ * bekler. Bekleme sırasında kilit bırakıldığı için izleyiciye önce
+ * dl_released + dl_wait_begin, beklemenin sonunda dl_wait_end + dl_acquired
+ * bildirilir. Beklenen süre w->stats.cond_wait_ns'e eklenir; bekleme SAYISI
+ * (cond_waits) burada değil, buffer_put/buffer_get'te ilk beklemede bir kez
+ * artırılır.
+ *
+ * Bekleme COND_SLICE_MS'lik dilimlerle yapılır ki g_stop fark edilsin.
+ * Bir dilim zaman aşımıyla biterse koşul MUTLAKA yeniden kontrol edilir
+ * (sinyal tam dilim sınırında gelmiş olabilir): koşul hâlâ sağlanmıyorsa
+ * ve g_stop false ise izleyiciye hiçbir şey bildirilmeden beklemeye devam
+ * edilir. Böylece izleyici, gerçekten süren bir tampon beklemesini tek ve
+ * kesintisiz bir bekleme olarak görür (seq değişmez) ve tampon
+ * beklemelerinden oluşan bir kilitlenmeyi tespit edebilir.
+ * Sinyalle (ya da sahte uyanmayla) uyanınca hemen dönülür; çağıran koşulu
  * her zaman while döngüsünde yeniden kontrol etmelidir.
  * Dönüş: SYNC_OK ya da g_stop ise SYNC_STOP. Kurban bayrağına bakmaz.
  * Kilit: girişte ve HER dönüşte b->mutex çağıranın elindedir. */
@@ -151,10 +166,17 @@ SyncResult sync_wait(Worker *w, Buffer *b, WaitKind kind)
     dl_wait_begin(w->id, kind, b->id);
     long long t0 = now_ns();
 
-    struct timespec dl = deadline_after(CLOCK_MONOTONIC, COND_SLICE_MS);
-    int rc = pthread_cond_timedwait(cv, &b->mutex, &dl);
-    if (rc != 0 && rc != ETIMEDOUT)
-        pthread_fatal("pthread_cond_timedwait", rc);
+    for (;;) {
+        struct timespec dl = deadline_after(CLOCK_MONOTONIC, COND_SLICE_MS);
+        int rc = pthread_cond_timedwait(cv, &b->mutex, &dl);
+        if (rc == 0)
+            break;                              /* sinyal ya da sahte uyanma */
+        if (rc != ETIMEDOUT)
+            pthread_fatal("pthread_cond_timedwait", rc);
+        /* Zaman aşımı: kilit yeniden bizde, koşula bak. */
+        if (atomic_load(&g_stop) || !still_blocked(b, kind))
+            break;
+    }
 
     /* Buraya gelindiğinde kilit yeniden bizde. */
     w->stats.cond_wait_ns += now_ns() - t0;
