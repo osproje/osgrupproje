@@ -33,6 +33,18 @@ static bool  s_echo      = false;   /* terminale de yazılsın mı */
 static bool  s_started   = false;   /* başlangıç zamanı alındı mı */
 static long long s_start_ns = 0;    /* zaman damgalarının sıfır noktası */
 
+/* Günlük kilidini bırakır. Bırakılamaması programlama hatasıdır: mesaj
+ * yazılır ve program durdurulur. Kilit: s_lock tutulurken çağrılır,
+ * dönüşte bırakılmıştır. */
+static void unlock_or_die(void)
+{
+    int rc = pthread_mutex_unlock(&s_lock);
+    if (rc != 0) {
+        fprintf(stderr, "log: kilit bırakılamadı: %s\n", strerror(rc));
+        abort();
+    }
+}
+
 /* Monoton saatten nanosaniye döndürür. utils.c'ye bağımlı olmamak için
  * günlük kendi saatini okur. Kilit: tutmaz. */
 static long long mono_ns(void)
@@ -115,7 +127,7 @@ bool log_open(const char *path, bool echo)
         }
     }
 
-    pthread_mutex_unlock(&s_lock);
+    unlock_or_die();
     return ok;
 }
 
@@ -164,7 +176,7 @@ void log_event(const char *who, const char *fmt, ...)
     else if (s_file == NULL)
         fprintf(stderr, "[%ld.%03ld] %s %s\n", sec, ms, who, msg);
 
-    pthread_mutex_unlock(&s_lock);
+    unlock_or_die();
 }
 
 /* Günlüğü kapatır: dosya tamponunu diske boşaltır ve dosyayı kapatır.
@@ -177,5 +189,5 @@ void log_close(void)
     close_file_locked();
     fflush(stdout);
     s_echo = false;
-    pthread_mutex_unlock(&s_lock);
+    unlock_or_die();
 }

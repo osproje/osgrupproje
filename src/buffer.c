@@ -83,9 +83,11 @@ bool buffer_init(Buffer *b)
     return true;
 
 err_not_full:
-    pthread_cond_destroy(&b->not_full);
+    if ((rc = pthread_cond_destroy(&b->not_full)) != 0)
+        fprintf(stderr, "UYARI: %s not_full yok edilemedi: %s\n", b->name, strerror(rc));
 err_mutex:
-    pthread_mutex_destroy(&b->mutex);
+    if ((rc = pthread_mutex_destroy(&b->mutex)) != 0)
+        fprintf(stderr, "UYARI: %s mutex yok edilemedi: %s\n", b->name, strerror(rc));
 err_data:
     free(b->data);
     b->data = NULL;

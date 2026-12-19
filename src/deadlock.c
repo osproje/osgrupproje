@@ -4,6 +4,7 @@
  * Sahibi: Kişi 3. */
 #include "common/ortak.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* ---------- İç durum ----------
@@ -27,6 +28,28 @@ static pthread_t monitor_thread;
 static atomic_bool monitor_running = false;
 
 static atomic_long detected_count = 0;
+
+/* dl_mutex'i alır. Hata (EINVAL, EDEADLK...) programlama hatasıdır:
+ * mesaj yazılır ve program durdurulur. Kilit: dl_mutex'i ALIR. */
+static void dl_lock(void)
+{
+    int rc = pthread_mutex_lock(&dl_mutex);
+    if (rc != 0) {
+        fprintf(stderr, "HATA: izleyici kilidi alınamadı: %s\n", strerror(rc));
+        abort();
+    }
+}
+
+/* dl_mutex'i bırakır; hata olursa mesaj yazıp programı durdurur.
+ * Kilit: dl_mutex tutulurken çağrılır, dönüşte bırakılmıştır. */
+static void dl_unlock(void)
+{
+    int rc = pthread_mutex_unlock(&dl_mutex);
+    if (rc != 0) {
+        fprintf(stderr, "HATA: izleyici kilidi bırakılamadı: %s\n", strerror(rc));
+        abort();
+    }
+}
 
 /* Son bildirilen kilitlenme kümesinin imzası (ölü iş parçacıklarının bit
  * kümesi) ve o raporda her iş parçacığının seq değeri. Aynı küme tekrar
@@ -204,10 +227,10 @@ static void scan_tick(void)
     WaitState snap1[MAX_THREADS];
     int owner1[MAX_BUFFERS];
 
-    pthread_mutex_lock(&dl_mutex);
+    dl_lock();
     memcpy(snap1, wait_state, sizeof(WaitState) * (size_t)n);
     memcpy(owner1, lock_owner, sizeof(lock_owner));
-    pthread_mutex_unlock(&dl_mutex);
+    dl_unlock();
 
     bool alive1[MAX_THREADS];
     compute_alive(snap1, owner1, n, alive1);
@@ -225,10 +248,10 @@ static void scan_tick(void)
     WaitState snap2[MAX_THREADS];
     int owner2[MAX_BUFFERS];
 
-    pthread_mutex_lock(&dl_mutex);
+    dl_lock();
     memcpy(snap2, wait_state, sizeof(WaitState) * (size_t)n);
     memcpy(owner2, lock_owner, sizeof(lock_owner));
-    pthread_mutex_unlock(&dl_mutex);
+    dl_unlock();
 
     bool alive2[MAX_THREADS];
     compute_alive(snap2, owner2, n, alive2);
@@ -286,7 +309,7 @@ static void *dl_monitor_main(void *arg)
  * oluşturur. Kilit: dl_mutex altında durumu sıfırlar. */
 bool dl_start(void)
 {
-    pthread_mutex_lock(&dl_mutex);
+    dl_lock();
     for (int i = 0; i < MAX_THREADS; i++) {
         wait_state[i].kind = WAIT_NONE;
         wait_state[i].buf = NO_BUFFER;
@@ -295,7 +318,7 @@ bool dl_start(void)
     for (int i = 0; i < MAX_BUFFERS; i++) {
         lock_owner[i] = NO_BUFFER;
     }
-    pthread_mutex_unlock(&dl_mutex);
+    dl_unlock();
 
     last_reported_signature = 0;
     for (int i = 0; i < MAX_THREADS; i++) reported_seq[i] = 0;
@@ -303,7 +326,9 @@ bool dl_start(void)
     atomic_store(&detected_count, 0);
     atomic_store(&monitor_running, true);
 
-    if (pthread_create(&monitor_thread, NULL, dl_monitor_main, NULL) != 0) {
+    int rc = pthread_create(&monitor_thread, NULL, dl_monitor_main, NULL);
+    if (rc != 0) {
+        fprintf(stderr, "HATA: izleyici iş parçacığı başlatılamadı: %s\n", strerror(rc));
         atomic_store(&monitor_running, false);
         return false;
     }
@@ -315,7 +340,9 @@ void dl_stop(void)
 {
     if (!atomic_load(&monitor_running)) return;
     atomic_store(&monitor_running, false);
-    pthread_join(monitor_thread, NULL);
+    int rc = pthread_join(monitor_thread, NULL);
+    if (rc != 0)
+        fprintf(stderr, "HATA: izleyici iş parçacığı beklenemedi: %s\n", strerror(rc));
 }
 
 /* tid'in buf üzerinde kind türünde beklemeye başladığını kaydeder.
@@ -323,11 +350,11 @@ void dl_stop(void)
 void dl_wait_begin(int tid, WaitKind kind, int buf)
 {
     if (tid < 0 || tid >= MAX_THREADS) return;
-    pthread_mutex_lock(&dl_mutex);
+    dl_lock();
     wait_state[tid].kind = kind;
     wait_state[tid].buf = buf;
     wait_state[tid].seq++;
-    pthread_mutex_unlock(&dl_mutex);
+    dl_unlock();
 }
 
 /* tid'in beklemesinin bittiğini kaydeder. Yalnızca sync.c çağırır.
@@ -335,11 +362,11 @@ void dl_wait_begin(int tid, WaitKind kind, int buf)
 void dl_wait_end(int tid)
 {
     if (tid < 0 || tid >= MAX_THREADS) return;
-    pthread_mutex_lock(&dl_mutex);
+    dl_lock();
     wait_state[tid].kind = WAIT_NONE;
     wait_state[tid].buf = NO_BUFFER;
     wait_state[tid].seq++;
-    pthread_mutex_unlock(&dl_mutex);
+    dl_unlock();
 }
 
 /* tid'in buf kilidini aldığını kaydeder. Yalnızca sync.c çağırır.
@@ -347,9 +374,9 @@ void dl_wait_end(int tid)
 void dl_acquired(int tid, int buf)
 {
     if (buf < 0 || buf >= MAX_BUFFERS) return;
-    pthread_mutex_lock(&dl_mutex);
+    dl_lock();
     lock_owner[buf] = tid;
-    pthread_mutex_unlock(&dl_mutex);
+    dl_unlock();
 }
 
 /* tid'in buf kilidini bıraktığını kaydeder. Yalnızca sync.c çağırır.
@@ -357,11 +384,11 @@ void dl_acquired(int tid, int buf)
 void dl_released(int tid, int buf)
 {
     if (buf < 0 || buf >= MAX_BUFFERS) return;
-    pthread_mutex_lock(&dl_mutex);
+    dl_lock();
     if (lock_owner[buf] == tid) {
         lock_owner[buf] = NO_BUFFER;
     }
-    pthread_mutex_unlock(&dl_mutex);
+    dl_unlock();
 }
 
 /* Tespit edilen kilitlenme sayısını döndürür. Kilit: tutmaz (atomik okuma). */
