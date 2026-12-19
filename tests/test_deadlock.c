@@ -3,11 +3,11 @@
  * dl_wait_begin / dl_acquired / dl_released doğrudan çağrılarak durum
  * elle kurulur, sonra dl_test_scan_once() ile tek bir tarama tetiklenir.
  *
- * Paylaşılan Makefile'a dokunmaz; şu şekilde derlenip çalıştırılır:
+ * "make test" ile çalıştırılır; elle derlemek için (repo kökünden):
  *   gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -pthread -Isrc \
- *       -o build_test/test_deadlock tests/test_deadlock.c \
+ *       -o build/test_deadlock tests/test_deadlock.c \
  *       src/deadlock.c src/logger.c src/common/utils.c
- *   ./build_test/test_deadlock
+ *   ./build/test_deadlock
  */
 #include "../src/common/ortak.h"
 #include "../src/deadlock_test.h"

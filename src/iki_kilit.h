@@ -18,8 +18,9 @@ bool iki_kilit_kipi(const Worker *w);
  * birbirini kilitleme olasılığını artırır.
  * Dönüş: SYNC_OK   -> iki kilit de çağıranda; iki_kilit_birak ile bırakılmalı.
  *        SYNC_STOP -> süre doldu; çağıranda hiçbir kilit yok.
- * SYNC_VICTIM içeride ele alınır: elde ne varsa bırakılır, stats.victim_count
- * artırılır, kısa ve rastgele bir süre beklenip baştan denenir.
+ * SYNC_VICTIM içeride ele alınır: elde ne varsa bırakılır, kısa ve rastgele
+ * bir süre beklenip baştan denenir. stats.victim_count burada artırılmaz;
+ * kurban sayacını sync_lock artırır.
  * seed: iş parçacığına özel rand_r tohumu. */
 SyncResult iki_kilit_al(Worker *w, unsigned *seed);
 

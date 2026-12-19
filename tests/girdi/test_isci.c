@@ -100,11 +100,11 @@ static void senaryo(const char *ad, const char *cfg_path, const char *log_path,
 int main(void)
 {
     senaryo("PDF örneği (normal kip, C3 yeniden üretir)",
-            "tests/girdi/configs/ornek.txt", "/tmp/girdi_test/isci_ornek.log", 1000);
+            "tests/girdi/configs/ornek.txt", "build/test_girdi/cikti/isci_ornek.log", 1000);
     senaryo("zıt sıralı iki kilit (deney 3 benzeri)",
-            "tests/girdi/configs/kilit_sirali.txt", "/tmp/girdi_test/isci_kilit.log", 2000);
+            "tests/girdi/configs/kilit_sirali.txt", "build/test_girdi/cikti/isci_kilit.log", 2000);
     senaryo("döngüsel bağımlılık (deney 5 benzeri)",
-            "tests/girdi/configs/dongusel.txt", "/tmp/girdi_test/isci_dongu.log", 1500);
+            "tests/girdi/configs/dongusel.txt", "build/test_girdi/cikti/isci_dongu.log", 1500);
 
     if (failures == 0)
         puts("test_isci: TÜM TESTLER GEÇTİ");

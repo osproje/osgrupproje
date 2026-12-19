@@ -13,7 +13,7 @@
 
 #define N_THREADS 8
 #define N_LINES   20000
-#define LOG_PATH  "/tmp/girdi_test/alt/klasor/test_logger.log"
+#define LOG_PATH  "build/test_girdi/cikti/alt/klasor/test_logger.log"
 
 static int failures = 0;
 
@@ -45,7 +45,7 @@ int main(void)
     char line[1024], longmsg[2000];
     FILE *f;
 
-    if (system("rm -rf /tmp/girdi_test") != 0)
+    if (system("rm -rf build/test_girdi/cikti") != 0)
         puts("uyarı: eski test klasörü silinemedi");
     CHECK(log_open(LOG_PATH, false));
 

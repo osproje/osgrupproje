@@ -3,11 +3,11 @@
  * (iskelet durumunda) için metrics_report'un bu durumdaki yedek yoluna
  * (elapsed_s <= 0 ise cfg->duration_s kullan) göre doğrulama yapar.
  *
- * Paylaşılan Makefile'a dokunmaz; şu şekilde derlenip çalıştırılır:
+ * "make test" ile çalıştırılır; elle derlemek için (repo kökünden):
  *   gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -pthread -Isrc \
- *       -o build_test/test_metrics tests/test_metrics.c \
+ *       -o build/test_metrics tests/test_metrics.c \
  *       src/metrics.c src/deadlock.c src/logger.c src/common/utils.c
- *   ./build_test/test_metrics /tmp/test_metrics.csv
+ *   ./build/test_metrics build/test_metrics.csv
  */
 #include "../src/common/ortak.h"
 #include <stdio.h>
@@ -31,7 +31,7 @@ static void check(const char *ad, bool kosul)
 
 int main(int argc, char **argv)
 {
-    const char *csv_path = (argc > 1) ? argv[1] : "/tmp/test_metrics.csv";
+    const char *csv_path = (argc > 1) ? argv[1] : "build/test_metrics.csv";
     remove(csv_path);
 
     memset(&g_cfg, 0, sizeof(g_cfg));
@@ -110,8 +110,12 @@ int main(int argc, char **argv)
     f = fopen(csv_path, "r");
     int line_count = 0;
     char buf[1024];
-    while (fgets(buf, sizeof(buf), f) != NULL) line_count++;
-    fclose(f);
+    if (f != NULL) {
+        while (fgets(buf, sizeof(buf), f) != NULL) line_count++;
+        fclose(f);
+    } else {
+        perror(csv_path);
+    }
     check("ikinci cagridan sonra tek baslik + iki veri satiri (3 satir)", line_count == 3);
 
     remove(csv_path);
