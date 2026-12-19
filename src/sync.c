@@ -54,13 +54,16 @@ static struct timespec deadline_after(clockid_t clk, int ms)
  * WAIT_LOCK beklemesi bildirilir ve LOCK_SLICE_MS'lik timedlock turlarına
  * girilir. Her turdan önce g_stop (süre doldu) ve w->victim (kilitlenmeyi
  * çözmek için kurban seçildi) kontrol edilir. Bekleme süresi w->stats'a yazılır.
- * Dönüş: SYNC_OK  -> b->mutex çağıranın elindedir.
+ * Dönüş: SYNC_OK  -> b->mutex çağıranın elindedir; victim bayrağı sıfırlandı
+ *                    (izleyici bayrağı tam kilit alınırken koymuş olabilir;
+ *                    bayat bayrak sonraki ilgisiz beklemeyi bozmasın).
  *        SYNC_STOP / SYNC_VICTIM -> kilit ALINMADI; victim bayrağı sıfırlandı.
  * Kilit: girişte b->mutex tutulmaz (başka tampon kilitleri tutulabilir). */
 SyncResult sync_lock(Worker *w, Buffer *b)
 {
     int rc = pthread_mutex_trylock(&b->mutex);
     if (rc == 0) {
+        atomic_store(&w->victim, false);
         dl_acquired(w->id, b->id);
         log_event(w->name, "%s kilidini aldı", b->name);
         return SYNC_OK;
@@ -98,6 +101,7 @@ SyncResult sync_lock(Worker *w, Buffer *b)
     w->stats.lock_wait_ns += now_ns() - t0;
 
     if (res == SYNC_OK) {
+        atomic_store(&w->victim, false);
         dl_acquired(w->id, b->id);
         log_event(w->name, "%s kilidini aldı", b->name);
     } else if (res == SYNC_VICTIM) {
@@ -123,7 +127,9 @@ void sync_unlock(Worker *w, Buffer *b)
 /* b'nin kind koşulunda (WAIT_NOT_FULL -> not_full, WAIT_NOT_EMPTY -> not_empty)
  * en fazla COND_SLICE_MS bekler. Bekleme sırasında kilit bırakıldığı için
  * izleyiciye önce dl_released + dl_wait_begin, uyanınca dl_wait_end +
- * dl_acquired bildirilir. Süre w->stats'a yazılır (her çağrı bir bekleme).
+ * dl_acquired bildirilir. Beklenen süre w->stats.cond_wait_ns'e eklenir;
+ * bekleme SAYISI (cond_waits) burada değil, buffer_put/buffer_get'te ilk
+ * beklemede bir kez artırılır.
  * Sinyal, zaman aşımı ya da sahte uyanma ayırt edilmez: çağıran koşulu
  * her zaman while döngüsünde yeniden kontrol etmelidir.
  * Dönüş: SYNC_OK ya da g_stop ise SYNC_STOP. Kurban bayrağına bakmaz.
@@ -151,7 +157,6 @@ SyncResult sync_wait(Worker *w, Buffer *b, WaitKind kind)
         pthread_fatal("pthread_cond_timedwait", rc);
 
     /* Buraya gelindiğinde kilit yeniden bizde. */
-    w->stats.cond_waits++;
     w->stats.cond_wait_ns += now_ns() - t0;
     dl_wait_end(w->id);
     dl_acquired(w->id, b->id);
