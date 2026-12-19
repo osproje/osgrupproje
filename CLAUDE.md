@@ -2,7 +2,7 @@
 - C11, gcc, pthread, Linux. Derleme: -std=c11 -D_GNU_SOURCE -Wall -Wextra -pthread, uyarısız.
 - src/common/ortak.h sözleşmedir. DEĞİŞTİRME. Eksik görürsen dur ve bana söyle.
 - Dosya sahipliği:
-  Kişi 1: sync.c buffer.c main.c common/utils.c Makefile
+  Kişi 1: sync.c buffer.c main.c common/utils.c common/utils.h Makefile
   Kişi 2: config.c logger.c producer.c consumer.c README.md
   Kişi 3: deadlock.c metrics.c configs/ deneyleri_calistir.sh
   Bana ait olmayan dosyayı değiştirme. Hata görürsen düzeltme, raporla.
