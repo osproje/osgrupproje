@@ -1,0 +1,6 @@
+deney,zaman_damgasi,sure_s,tampon_sayisi,is_parcacigi_sayisi,toplam_uretilen,toplam_tuketilen,uretici_verimi_oge_sn,tuketim_verimi_oge_sn,ort_bekleme_ms,ort_kilit_bekleme_ms,ort_kosul_bekleme_ms,cpu_kullanici_s,cpu_sistem_s,kilitlenme_sayisi,kilitlenme_dk_sikligi,kurban_sayisi
+deney1,2026-12-19 16:06:44,60.01,1,4,11807,11807,196.752,196.752,0.074,0.052,0.102,0.399,0.430,0,0.000,0
+deney2,2026-12-19 16:07:44,60.03,1,20,59037,59036,983.482,983.466,0.122,0.119,0.132,1.495,2.034,0,0.000,0
+deney3,2026-12-19 16:08:44,60.03,2,9,44,40,0.733,0.666,778.233,778.233,0.000,0.207,0.347,270,269.879,270
+deney4,2026-12-19 16:09:44,60.04,1,14,4776,4776,79.542,79.542,88.569,0.090,115.302,0.333,0.605,0,0.000,0
+deney5,2026-12-19 16:10:45,60.06,2,12,3588,3588,19.914,59.743,134.587,0.061,156.683,0.172,0.439,0,0.000,0

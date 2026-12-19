@@ -1,0 +1,91 @@
+# Deney 2 -- configs/deney2.txt
+
+## Çıktının başı (ilk 40 satır)
+[0.000] main başladı: 1 tampon, 20 iş parçacığı, 60 sn
+Çalışıyor: configs/deney2.txt (60 sn, Ctrl+C ile erken bitirilebilir)  log: logs/deney2.log
+[0.000] P1 üretici başladı: hedef A, periyot 10 ms
+[0.000] P2 üretici başladı: hedef A, periyot 10 ms
+[0.000] P3 üretici başladı: hedef A, periyot 10 ms
+[0.000] P4 üretici başladı: hedef A, periyot 10 ms
+[0.000] P5 üretici başladı: hedef A, periyot 10 ms
+[0.000] P8 üretici başladı: hedef A, periyot 10 ms
+[0.000] P6 üretici başladı: hedef A, periyot 10 ms
+[0.000] P7 üretici başladı: hedef A, periyot 10 ms
+[0.000] P9 üretici başladı: hedef A, periyot 10 ms
+[0.000] C2 tüketici başladı: kaynak A, süre 10 ms
+[0.000] C2 A kilidini aldı
+[0.000] P10 üretici başladı: hedef A, periyot 10 ms
+[0.000] C3 tüketici başladı: kaynak A, süre 10 ms
+[0.000] C3 A kilidini aldı
+[0.000] C1 tüketici başladı: kaynak A, süre 10 ms
+[0.000] C1 A kilidini aldı
+[0.000] C5 tüketici başladı: kaynak A, süre 10 ms
+[0.000] C5 A kilidini aldı
+[0.000] C8 tüketici başladı: kaynak A, süre 10 ms
+[0.000] C8 A kilidini aldı
+[0.000] C4 tüketici başladı: kaynak A, süre 10 ms
+[0.000] C4 A kilidini aldı
+[0.000] C7 tüketici başladı: kaynak A, süre 10 ms
+[0.000] C7 A kilidini aldı
+[0.000] C9 tüketici başladı: kaynak A, süre 10 ms
+[0.000] C9 A kilidini aldı
+[0.000] C10 tüketici başladı: kaynak A, süre 10 ms
+[0.000] C10 A kilidini aldı
+[0.000] C6 tüketici başladı: kaynak A, süre 10 ms
+[0.000] C6 A kilidini aldı
+[0.010] P1 A kilidini aldı
+[0.010] P1 A kilidini bıraktı
+[0.010] P1 üretti 100000 -> A
+[0.010] P5 A kilidini aldı
+[0.010] P5 A kilidini bıraktı
+[0.010] P5 üretti 500000 -> A
+[0.010] C2 A kilidini bıraktı
+[0.010] C2 tüketti 100000 <- A
+
+## Kilitlenme izleyicisi (ilk 25 satır)
+(izleyici hiçbir kilitlenme bildirmedi)
+
+## Performans raporu
+==================== PERFORMANS RAPORU ====================
+Süre                     : 60.03 sn (yapılandırma: 60 sn)
+Toplam üretilen          : 59037
+Toplam tüketilen         : 59036
+Üretici verimi           : 983.48 öğe/sn
+Tüketim verimi           : 983.47 öğe/sn
+Ortalama bekleme (tüm)   : 0.122 ms
+  - kilit bekleme ort.   : 0.119 ms (14521 bekleme)
+  - koşul bekleme ort.   : 0.132 ms (5518 bekleme)
+CPU kullanımı            : 1.495 sn kullanıcı, 2.034 sn sistem
+Kilitlenme sayısı        : 0 (0.00 / dakika)
+Kurban seçilme sayısı    : 0
+
+-- İş parçacığı başına bloke süre --
+İsim       Üretilen  Tüketilen      Kilit(ms)      Koşul(ms)
+P1             5904          0         92.669          0.000
+P2             5903          0         68.134          0.000
+P3             5902          0         86.148          0.000
+P4             5904          0         66.328          0.000
+P5             5904          0         87.358          0.000
+P6             5904          0         89.663          0.000
+P7             5904          0         92.000          0.000
+P8             5904          0         98.215          0.000
+P9             5904          0         89.379          0.000
+P10            5904          0         87.079          0.000
+C1                0       5902         85.195         79.449
+C2                0       5904         79.333         59.716
+C3                0       5904         88.240         62.035
+C4                0       5904         91.586         73.040
+C5                0       5904         88.202         69.035
+C6                0       5904         86.756         80.924
+C7                0       5904         84.238         79.733
+C8                0       5903         91.131         75.321
+C9                0       5904         89.724         71.471
+C10               0       5903         80.775         78.200
+
+-- Tampon başına çekişme --
+İsim         Ekleme    Çıkarma   Kapasite      Çekişme
+A             59037      59036         20        14521
+=============================================================
+
+## Tampon tutarlılığı
+  A   put=59037 get=59036 kalan=1  TAMAM
