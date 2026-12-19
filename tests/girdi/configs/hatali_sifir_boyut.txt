@@ -1,0 +1,9 @@
+// sıfır boyutlu tampon
+A[0]
+t:10
+P1>A
+A>C1
+A>C2
+P1:10
+C1:10
+C2:10
