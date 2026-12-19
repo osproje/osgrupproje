@@ -1,7 +1,7 @@
 /* tests/test_metrics.c — metrics.c için elle kurulmuş Config ile test.
- * Sahibi: Kişi 3. now_ns/sleep_ms henüz Kişi 1 tarafından yazılmadığı
- * (iskelet durumunda) için metrics_report'un bu durumdaki yedek yoluna
- * (elapsed_s <= 0 ise cfg->duration_s kullan) göre doğrulama yapar.
+ * metrics_report, metrics_start'tan hemen sonra çağrılır; ölçülen süre çok
+ * kısa olduğu için verimlerin değeri değil, CSV biçimi ve üretici verimi /
+ * tüketim verimi oranı denetlenir.
  *
  * "make test" ile çalıştırılır; elle derlemek için (repo kökünden):
  *   gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -pthread -Isrc \

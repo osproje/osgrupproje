@@ -1,5 +1,4 @@
-/* utils.c — Ortak yardımcı fonksiyonlar (zaman ölçümü, uyuma).
- * Sahibi: Kişi 1. */
+/* utils.c — Ortak yardımcı fonksiyonlar (zaman ölçümü, uyuma). */
 #include "ortak.h"
 
 #include <errno.h>

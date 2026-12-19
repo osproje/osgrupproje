@@ -1,5 +1,4 @@
 /* config.c — Yapılandırma dosyası ayrıştırıcısı.
- * Sahibi: Kişi 2.
  *
  * Desteklenen satırlar (boşluklar önemsizdir, "//" sonrası yorumdur):
  *   A[22]     A tamponu, kapasitesi 22

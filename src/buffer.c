@@ -1,6 +1,5 @@
 /* buffer.c — Sınırlı (bounded) dairesel tampon: ekleme, çıkarma, dolu/boş.
- * Kilitler yalnızca sync_lock / sync_unlock / sync_wait ile alınır.
- * Sahibi: Kişi 1. */
+ * Kilitler yalnızca sync_lock / sync_unlock / sync_wait ile alınır. */
 #include "common/ortak.h"
 
 #include <errno.h>

@@ -1,5 +1,5 @@
 /* metrics.c — Performans ölçümü ve rapor (terminal tablosu + CSV).
- * Sahibi: Kişi 3. join'den sonra, tek iş parçacığından (main) çağrılır;
+ * join'den sonra, tek iş parçacığından (main) çağrılır;
  * hiçbir kilit tutmaz ve tutmaz da gerektirmez. */
 #include "common/ortak.h"
 #include <stdio.h>

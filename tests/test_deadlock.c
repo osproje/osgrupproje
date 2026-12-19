@@ -1,5 +1,5 @@
 /* tests/test_deadlock.c — deadlock.c için elle kurulmuş senaryolarla test.
- * Sahibi: Kişi 3. Gerçek Worker/Buffer iş parçacıkları başlatılmaz;
+ * Gerçek Worker/Buffer iş parçacıkları başlatılmaz;
  * dl_wait_begin / dl_acquired / dl_released doğrudan çağrılarak durum
  * elle kurulur, sonra dl_test_scan_once() ile tek bir tarama tetiklenir.
  *

@@ -1,5 +1,4 @@
 /* test_buffer.c — Çekirdek (utils.c + sync.c + buffer.c) için birim testi.
- * Sahibi: Kişi 1.
  *
  * Yalnızca çekirdek dosyalarla bağlanır: main.c, logger.c ve deadlock.c
  * yerine aşağıdaki sahte (test) tanımlar kullanılır. Sahte dl_* fonksiyonları

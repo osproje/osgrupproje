@@ -1,4 +1,4 @@
-/* test_config.c — config.c için birim testleri (Kişi 2).
+/* test_config.c — config.c için birim testleri.
  * Yalnızca config.c ile bağlanır. Repo kökünden çalıştırılır:
  *   tests/girdi/calistir.sh
  * Geçerli dosyalarda alanlar, hatalı dosyalarda false dönüşü ve hata

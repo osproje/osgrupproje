@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# calistir.sh — Kişi 2 modüllerinin testlerini derleyip çalıştırır.
+# calistir.sh — girdi modüllerinin (config, logger, üretici/tüketici)
+# testlerini derleyip çalıştırır. "make test" de bu betiği çağırır.
 # Repo kökünden çalıştırın:
 #   tests/girdi/calistir.sh            # normal derleme
 #   tests/girdi/calistir.sh tsan       # ThreadSanitizer ile

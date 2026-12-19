@@ -119,23 +119,37 @@ Makefile
 README.md
 src/
   common/ortak.h   modüller arası ortak sözleşme (tipler ve fonksiyonlar)
-  common/utils.c   zaman ölçümü ve uyuma                         (Kişi 1)
-  sync.c           kilit alma/bırakma, koşul bekleme             (Kişi 1)
-  buffer.c         sınırlı dairesel tampon                       (Kişi 1)
-  main.c           giriş noktası                                 (Kişi 1)
-  config.c         yapılandırma ayrıştırıcısı                    (Kişi 2)
-  logger.c         olay günlüğü                                  (Kişi 2)
-  producer.c       üretici iş parçacığı                          (Kişi 2)
-  consumer.c       tüketici iş parçacığı                         (Kişi 2)
-  iki_kilit.c/.h   iki kilitli kip (deney 3), üretici ve tüketici ortak (Kişi 2)
-  deadlock.c       kilitlenme tespiti                            (Kişi 3)
-  metrics.c        performans ölçümü                             (Kişi 3)
-configs/           deney yapılandırmaları                        (Kişi 3)
-tests/girdi/       Kişi 2 modüllerinin testleri
+  common/utils.c   zaman ölçümü ve uyuma
+  sync.c           kilit alma/bırakma, koşul bekleme
+  buffer.c         sınırlı dairesel tampon
+  main.c           giriş noktası
+  config.c         yapılandırma ayrıştırıcısı
+  logger.c         olay günlüğü
+  producer.c       üretici iş parçacığı
+  consumer.c       tüketici iş parçacığı
+  iki_kilit.c/.h   iki kilitli kip (deney 3), üretici ve tüketici ortak
+  deadlock.c       kilitlenme tespiti
+  metrics.c        performans ölçümü
+configs/           deney yapılandırmaları
+tests/             çekirdek, izleyici, metrik ve uçtan uca testler
+tests/girdi/       girdi modüllerinin (config, logger, üretici/tüketici) testleri
 docs/              ödev belgesi ve rapor
 ```
 
-## Testler (Kişi 2 modülleri)
+## Testler
+
+```sh
+make test        # bütün testler (normal derleme)
+make test-tsan   # aynı testler ThreadSanitizer ile
+make test-asan   # aynı testler AddressSanitizer + UBSan ile
+```
+
+`make test` sırayla çekirdek testini (`tests/test_buffer.c`), kilitlenme
+izleyicisi ve metrik testlerini (`tests/test_deadlock.c`, `tests/test_metrics.c`),
+girdi modüllerinin testlerini (`tests/girdi/calistir.sh`), main.c'nin akışını
+(sahte modüllerle) ve uçtan uca tampon kilitlenmesi testini
+(`tests/test_tampon_kilitlenme.sh`) çalıştırır. Bütün çıktılar `build/` altına
+yazılır. Girdi modüllerinin testleri tek başına da çalıştırılabilir:
 
 ```sh
 tests/girdi/calistir.sh          # normal derleme
@@ -148,7 +162,7 @@ tests/girdi/calistir.sh asan     # AddressSanitizer + UBSan ile
 - `test_logger`: 8 iş parçacığı aynı anda 160 000 satır yazar; satırların
   bütünlüğü, sırası ve zaman damgaları denetlenir.
 - `test_isci`: üretici ve tüketiciler gerçek iş parçacıklarıyla çalışır.
-  Kişi 1'in çekirdeği yerine `tests/girdi/sahte_cekirdek.c` kullanılır.
+  Gerçek çekirdek yerine `tests/girdi/sahte_cekirdek.c` kullanılır.
   Normal kip, zıt sıralı iki kilit (deney 3 benzeri) ve döngüsel bağımlılık
   (deney 5 benzeri) senaryolarında hiçbir öğenin kaybolmadığı ve programın
   takılmadan durduğu denetlenir.

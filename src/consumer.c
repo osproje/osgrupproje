@@ -1,5 +1,4 @@
 /* consumer.c — Tüketici (ve isteğe bağlı yeniden üretici) iş parçacığı.
- * Sahibi: Kişi 2.
  *
  * Normal kip: in_buf tamponundan buffer_get ile bir öğe alır (tampon
  * boşsa bekler), hesaplamayı benzetmek için period_ms uyur. out_buf

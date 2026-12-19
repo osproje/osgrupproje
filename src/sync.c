@@ -1,7 +1,6 @@
 /* sync.c — Tampon kilitlerini alan/bırakan tek modül.
  * Kilit alma/bırakma, koşul beklemesi, süre ölçümü, loglama ve kilitlenme
  * izleyicisine (dl_*) bildirim yalnızca burada yapılır.
- * Sahibi: Kişi 1.
  *
  * İzleyiciye bildirim sözleşmesi:
  *   - dl_acquired, kilit gerçekten alındıktan SONRA çağrılır.

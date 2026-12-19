@@ -1,7 +1,7 @@
-/* sahte_moduller.c — main.c'yi uçtan uca denemek için Kişi 2 ve Kişi 3
- * modüllerinin (config, logger, producer, consumer, deadlock, metrics)
- * basit sahte hâlleri. Gerçek dosyalar yazıldıkça bu dosyaya gerek kalmaz.
- * Sahibi: Kişi 1.
+/* sahte_moduller.c — main.c'yi uçtan uca denemek için config, logger,
+ * producer, consumer, deadlock ve metrics modüllerinin basit sahte hâlleri.
+ * main.c'nin akışını (başlatma, durdurma, yarıda hata) bu modüllerden
+ * bağımsız olarak sınamaya yarar.
  *
  * Ortam değişkenleri:
  *   SAHTE_SURE=n     çalışma süresi (sn), varsayılan 2

@@ -1,5 +1,6 @@
 /* test_isci.c — producer.c / consumer.c / iki_kilit.c için uçtan uca test
- * (Kişi 2). Kişi 1'in çekirdeği yerine sahte_cekirdek.c ile bağlanır.
+ * Gerçek çekirdek (sync.c, buffer.c, utils.c, main.c) yerine
+ * sahte_cekirdek.c ile bağlanır.
  *
  * Her senaryoda yapılandırma config_load ile okunur, iş parçacıkları
  * gerçekten başlatılır, kısa bir süre sonra g_stop ile durdurulur ve:

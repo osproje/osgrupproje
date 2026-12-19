@@ -1,5 +1,4 @@
 /* logger.c — Olay günlüğü (dosyaya ve isteğe bağlı olarak terminale).
- * Sahibi: Kişi 2.
  *
  * Satır biçimi:  [saniye.ms] KİM mesaj
  *   örn.         [3.042] P1 üretti 100017 -> A

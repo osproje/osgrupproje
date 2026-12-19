@@ -3,7 +3,6 @@
 # çalıştırır, tam çıktıyı sonuclar/tam/ altına (yerel inceleme için,
 # repoya eklenmez), ilk 40 satır + performans tablosundan oluşan kısa
 # özeti sonuclar/deneyN_ozet.txt olarak (repoya eklenebilir) kaydeder.
-# Sahibi: Kişi 3.
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

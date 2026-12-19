@@ -1,5 +1,5 @@
 /* iki_kilit.h — İki kilitli kip yardımcıları (deney 3).
- * Sahibi: Kişi 2. producer.c ve consumer.c ortak kullanır.
+ * producer.c ve consumer.c ortak kullanır.
  *
  * Yapılandırmada "P1#A,B" satırı olan bir iş parçacığı her işleminde iki
  * tampon kilidini lock_order sırasıyla alır. Zıt sırada kilit alan iş

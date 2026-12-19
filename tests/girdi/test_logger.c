@@ -1,4 +1,4 @@
-/* test_logger.c — logger.c için çok iş parçacıklı test (Kişi 2).
+/* test_logger.c — logger.c için çok iş parçacıklı test.
  * 8 iş parçacığı aynı anda 20000'er satır yazar. Sonra dosya okunup:
  *   - satır sayısı tam 160000 mü,
  *   - her satır "[s.ms] Tn sıra" biçiminde ve bütün mü (karışma yok),

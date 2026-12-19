@@ -1,7 +1,6 @@
 /* main.c — Programın giriş noktası.
  * Yapılandırmayı yükler, tamponları ve iş parçacıklarını başlatır, süre
  * dolunca (ya da Ctrl+C gelince) hepsini durdurur, raporlar ve temizler.
- * Sahibi: Kişi 1.
  *
  * Kullanım: ./proje <yapılandırma dosyası> [-q]
  *   -q : log terminale basılmaz, yalnızca dosyaya yazılır.

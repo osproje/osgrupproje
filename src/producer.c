@@ -1,5 +1,4 @@
 /* producer.c — Üretici iş parçacığı.
- * Sahibi: Kişi 2.
  *
  * Normal kip: her period_ms'de bir tamsayı üretir ve out_buf tamponuna
  * buffer_put ile ekler. Tampon doluysa buffer_put bekler.

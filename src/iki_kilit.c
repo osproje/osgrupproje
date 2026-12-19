@@ -1,5 +1,5 @@
 /* iki_kilit.c — İki kilitli kip yardımcıları (deney 3).
- * Sahibi: Kişi 2. Açıklama için iki_kilit.h'ye bakın.
+ * Açıklama için iki_kilit.h'ye bakın.
  * Kilitler yalnızca sync_lock / sync_unlock ile alınıp bırakılır. */
 #include "iki_kilit.h"
 

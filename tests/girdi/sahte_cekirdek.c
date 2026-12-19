@@ -1,6 +1,6 @@
-/* sahte_cekirdek.c — YALNIZCA TEST İÇİN Kişi 1 çekirdeğinin yerine geçer.
- * Kişi 1'in sync.c / buffer.c / utils.c / main.c dosyaları hazır olmadan
- * producer.c ve consumer.c'yi gerçek iş parçacıklarıyla denemeye yarar.
+/* sahte_cekirdek.c — YALNIZCA TEST İÇİN çekirdeğin yerine geçer.
+ * sync.c / buffer.c / utils.c / main.c'den bağımsız olarak producer.c ve
+ * consumer.c'yi gerçek iş parçacıklarıyla denemeye yarar.
  * ortak.h sözleşmesine uyar; gerçek uygulamada KULLANILMAZ.
  *
  * Kilitlenme tespiti yerine basit bir taklit: sync_lock bir kilidi
@@ -60,7 +60,7 @@ SyncResult sync_lock(Worker *w, Buffer *b)
 
         if (atomic_load(&g_stop))
             return SYNC_STOP;
-        /* Kişi 1'in sync.c'si gibi: kurban sayacını sync_lock artırır. */
+        /* Gerçek sync.c'deki gibi: kurban sayacını sync_lock artırır. */
         if (atomic_exchange(&w->victim, false)) {
             w->stats.victim_count++;
             return SYNC_VICTIM;

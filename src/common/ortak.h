@@ -57,7 +57,7 @@ typedef struct {
 extern Config      g_cfg;       /* main.c içinde tanımlı */
 extern atomic_bool g_stop;      /* süre dolunca main.c true yapar */
 
-/* ---------- Kişi 1: utils.c, sync.c, buffer.c, main.c ---------- */
+/* ---------- Çekirdek: utils.c, sync.c, buffer.c, main.c ---------- */
 long long now_ns(void);
 void sleep_ms(int ms);
 
@@ -74,7 +74,7 @@ SyncResult buffer_get(Worker *w, Buffer *b, int *item);   /* boşsa bekler */
 bool buffer_try_put_locked(Buffer *b, int item); /* kilit zaten sizde; beklemez */
 bool buffer_try_get_locked(Buffer *b, int *item);
 
-/* ---------- Kişi 2: config.c, logger.c, producer.c, consumer.c ---------- */
+/* ---------- Girdi ve iş parçacıkları: config.c, logger.c, producer.c, consumer.c ---------- */
 bool config_load(const char *path, Config *cfg); /* hatalı satırın numarasını yazar, false döner */
 
 bool log_open(const char *path, bool echo);      /* echo: terminale de yaz */
@@ -85,7 +85,7 @@ void log_close(void);
 void *producer_main(void *worker);               /* arg: Worker* */
 void *consumer_main(void *worker);
 
-/* ---------- Kişi 3: deadlock.c, metrics.c ---------- */
+/* ---------- Kilitlenme izleyicisi ve metrikler: deadlock.c, metrics.c ---------- */
 bool dl_start(void);                             /* izleyici iş parçacığını başlatır */
 void dl_stop(void);
 void dl_wait_begin(int tid, WaitKind kind, int buf);  /* bu dördünü yalnızca sync.c çağırır */

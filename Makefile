@@ -1,4 +1,4 @@
-# Makefile — Sahibi: Kişi 1
+# Makefile
 #   make        -> ./proje
 #   make tsan   -> ./proje_tsan  (ThreadSanitizer: veri yarışı)
 #   make asan   -> ./proje_asan  (AddressSanitizer + UBSan: bellek hataları)
