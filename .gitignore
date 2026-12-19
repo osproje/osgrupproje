@@ -1,0 +1,10 @@
+# Derleme çıktıları
+build/
+*.o
+*.d
+proje
+proje_tsan
+proje_asan
+
+# Çalışma günlükleri
+logs/
