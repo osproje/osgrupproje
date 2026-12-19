@@ -1,17 +1,40 @@
 /* utils.c — Ortak yardımcı fonksiyonlar (zaman ölçümü, uyuma).
- * Sahibi: Kişi 1. Şimdilik iskelet: gövdeler boş. */
+ * Sahibi: Kişi 1. */
 #include "ortak.h"
 
-/* Monoton saatten şu anki zamanı nanosaniye olarak döndürür.
- * Kilit: hiçbir kilit tutmaz. TODO (Kişi 1). */
+#include <errno.h>
+#include <stdio.h>
+#include <time.h>
+
+/* Monoton saatten (CLOCK_MONOTONIC) şu anki zamanı nanosaniye olarak döndürür.
+ * Sistem saati ileri/geri alınsa da etkilenmez; süre ölçümü için kullanılır.
+ * Kilit: hiçbir kilit tutmaz. */
 long long now_ns(void)
 {
-    return 0;
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) {
+        perror("clock_gettime");
+        return 0;
+    }
+    return (long long)ts.tv_sec * 1000000000LL + ts.tv_nsec;
 }
 
-/* Çağıran iş parçacığını ms milisaniye uyutur.
- * Kilit: hiçbir kilit tutmaz; kilit tutarken çağrılmamalıdır. TODO (Kişi 1). */
+/* Çağıran iş parçacığını ms milisaniye uyutur (nanosleep). Bir sinyal
+ * uykuyu bölerse (EINTR) kalan süre kadar yeniden uyur. ms <= 0 ise hemen döner.
+ * Kilit: hiçbir kilit tutmaz; tampon kilidi tutarken çağrılmamalıdır. */
 void sleep_ms(int ms)
 {
-    (void)ms;
+    if (ms <= 0)
+        return;
+
+    struct timespec ts = {
+        .tv_sec  = ms / 1000,
+        .tv_nsec = (long)(ms % 1000) * 1000000L,
+    };
+    while (nanosleep(&ts, &ts) != 0) {
+        if (errno != EINTR) {
+            perror("nanosleep");
+            return;
+        }
+    }
 }
