@@ -11,7 +11,10 @@
  *   2) Aynı düzen, süre bitmeden g_stop: herkes SYNC_STOP ile çıkmalı,
  *      değişmez yine tutmalı.
  *   3) Kilit başkasındayken bekleyen iş parçacığı kurban seçilir:
- *      SYNC_VICTIM dönmeli, kilidi almamış olmalı, bayrak sıfırlanmalı. */
+ *      SYNC_VICTIM dönmeli, kilidi almamış olmalı, bayrak sıfırlanmalı.
+ *   4) Boş tamponda birçok sync_wait turu süren tek bir buffer_get
+ *      cond_waits'i yalnızca 1 artırmalı; süre cond_wait_ns'e eklenmeli.
+ *      Kilit başarıyla alınınca bayat victim bayrağı sıfırlanmalı. */
 #include "../src/common/ortak.h"
 
 #include <stdarg.h>
@@ -190,6 +193,8 @@ static void run_pc(const char *title, long limit, int stop_ms)
 
     CHECK(b->total_put == b->total_get + b->count);
     CHECK(b->total_put == put_n && b->total_get == get_n);
+    /* her put/get çağrısı en fazla 1 bekleme sayar (STOP ile bitenler dahil) */
+    CHECK(cond_waits <= put_n + get_n + N_PROD + N_CONS);
     CHECK(put_sum == get_sum + left_sum);
     if (limit > 0) {
         CHECK(b->total_put == N_ITEMS && b->total_get == N_ITEMS && b->count == 0);
@@ -244,11 +249,52 @@ static void run_victim(void)
     buffer_destroy(b);
 }
 
+/* Senaryo 4 için: boş A'dan tek öğe alan tüketici.
+ * Kilit: tutmaz; kilitler buffer_get içinde alınıp bırakılır. */
+static int got_item;
+static SyncResult got_result;
+static void *single_get(void *arg)
+{
+    got_result = buffer_get(arg, &g_cfg.buffers[0], &got_item);
+    return NULL;
+}
+
+/* Senaryo 4: bekleme sayımı ve bayat victim bayrağı.
+ * Kilit: T0 adına buffer_put ve sync_lock/sync_unlock ile alıp bırakır. */
+static void run_wait_count(void)
+{
+    printf("\n4) Bekleme sayımı ve bayat victim bayrağı\n");
+    setup(2);
+    Buffer *b = &g_cfg.buffers[0];
+    Worker *w0 = &g_cfg.threads[0], *w1 = &g_cfg.threads[1];
+
+    pthread_t t;
+    start(&t, single_get, w1);
+    sleep_ms(220);                       /* ~4 tane 50 ms'lik sync_wait turu */
+    CHECK(buffer_put(w0, b, 42) == SYNC_OK);
+    join(t);
+
+    printf("  T1: cond_waits=%ld cond_wait_ns=%.1f ms\n",
+           w1->stats.cond_waits, (double)w1->stats.cond_wait_ns / 1e6);
+    CHECK(got_result == SYNC_OK && got_item == 42);
+    CHECK(w1->stats.cond_waits == 1);
+    CHECK(w1->stats.cond_wait_ns >= 150LL * 1000000LL);
+    CHECK(w0->stats.cond_waits == 0);
+
+    atomic_store(&w0->victim, true);     /* bayat bayrak: kimse beklemiyor */
+    CHECK(sync_lock(w0, b) == SYNC_OK);
+    CHECK(atomic_load(&w0->victim) == false);
+    sync_unlock(w0, b);
+    CHECK(atomic_load(&dl_errors) == 0);
+    buffer_destroy(b);
+}
+
 int main(void)
 {
     run_pc("1) 4 üretici + 4 tüketici, 100000 öğe, A[8]", PER_THR, 0);
     run_pc("2) Aynı düzen, 300 ms sonra g_stop", -1, 300);
     run_victim();
+    run_wait_count();
     printf("\n%s (%d başarısız)\n", failures ? "TEST BAŞARISIZ" : "TÜM TESTLER GEÇTİ", failures);
     return failures ? 1 : 0;
 }
