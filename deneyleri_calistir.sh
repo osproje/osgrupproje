@@ -3,6 +3,9 @@
 # çalıştırır, tam çıktıyı sonuclar/tam/ altına (yerel inceleme için,
 # repoya eklenmez), ilk 40 satır + performans tablosundan oluşan kısa
 # özeti sonuclar/deneyN_ozet.txt olarak (repoya eklenebilir) kaydeder.
+# Her deney temiz başlar: o deneyin önceki logs/deneyN.log, logs/deneyN.csv,
+# tam çıktısı ve özeti çalıştırmadan önce silinir (metrics.c CSV'ye ekleme
+# kipinde yazdığı için silinmezse eski koşuların satırları birikirdi).
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -36,9 +39,12 @@ for i in 1 2 3 4 5; do
         continue
     fi
 
-    echo "=== Deney $i çalışıyor ($cfg, en fazla ${TIMEOUT_S} sn) ==="
     full_log="$FULL_LOG_DIR/deney${i}_tam.log"
     ozet="$OUT_DIR/deney${i}_ozet.txt"
+    # Temiz başlangıç: eski koşunun çıktılarının üstüne eklenmesin.
+    rm -f "logs/deney${i}.log" "logs/deney${i}.csv" "$full_log" "$ozet"
+
+    echo "=== Deney $i çalışıyor ($cfg, en fazla ${TIMEOUT_S} sn) ==="
 
     if timeout "$TIMEOUT_S" "$BIN" "$cfg" > "$full_log" 2>&1; then
         echo "  bitti -> $full_log"

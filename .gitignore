@@ -8,3 +8,6 @@ proje_asan
 
 # Çalışma günlükleri
 logs/
+
+# deneyleri_calistir.sh'in tam çıktıları (yalnızca yerel inceleme için)
+sonuclar/tam/
