@@ -55,6 +55,10 @@ static void senaryo_2li_dongu(void)
     strcpy(g_cfg.threads[1].name, "C2");
 
     dl_start();
+    dl_stop(); /* gercek izleyici thread'ini hemen durdur: durumu sifirlar,
+                * taramayi yalnizca asagidaki dl_test_scan_once() yapar
+                * (yoksa izleyici thread'i de ayni anda tarayip cift
+                * sayim/veri yarisina yol acardi). */
     dl_acquired(0, 0); /* P1 -> A */
     dl_acquired(1, 1); /* C2 -> B */
     dl_wait_begin(0, WAIT_LOCK, 1); /* P1, B'yi bekliyor */
@@ -86,6 +90,10 @@ static void senaryo_3lu_dongu(void)
     strcpy(g_cfg.threads[2].name, "T2");
 
     dl_start();
+    dl_stop(); /* gercek izleyici thread'ini hemen durdur: durumu sifirlar,
+                * taramayi yalnizca asagidaki dl_test_scan_once() yapar
+                * (yoksa izleyici thread'i de ayni anda tarayip cift
+                * sayim/veri yarisina yol acardi). */
     dl_acquired(0, 0);
     dl_acquired(1, 1);
     dl_acquired(2, 2);
@@ -118,6 +126,10 @@ static void senaryo_dongu_yok(void)
     strcpy(g_cfg.threads[1].name, "T1");
 
     dl_start();
+    dl_stop(); /* gercek izleyici thread'ini hemen durdur: durumu sifirlar,
+                * taramayi yalnizca asagidaki dl_test_scan_once() yapar
+                * (yoksa izleyici thread'i de ayni anda tarayip cift
+                * sayim/veri yarisina yol acardi). */
     dl_acquired(1, 0);              /* T1, A'nin sahibi */
     dl_wait_begin(0, WAIT_LOCK, 0); /* T0, A'yi bekliyor */
     /* T1 beklemiyor: WAIT_NONE (varsayılan) */
@@ -162,6 +174,10 @@ static void senaryo_deney5_tuzagi(void)
     g_cfg.threads[3].out_buf = NO_BUFFER;
 
     dl_start();
+    dl_stop(); /* gercek izleyici thread'ini hemen durdur: durumu sifirlar,
+                * taramayi yalnizca asagidaki dl_test_scan_once() yapar
+                * (yoksa izleyici thread'i de ayni anda tarayip cift
+                * sayim/veri yarisina yol acardi). */
     /* P ve C3 calisiyor (WAIT_NONE, varsayilan). C1, A bos oldugu icin
      * bekliyor; C2, B dolu oldugu icin (kapasite doldu) bekliyor. */
     dl_wait_begin(1, WAIT_NOT_EMPTY, 0); /* C1, A'da veri bekliyor */
@@ -178,12 +194,61 @@ static void senaryo_deney5_tuzagi(void)
     dl_stop();
 }
 
+/* Senaryo 5: kurban kilitlerini bırakıp aynı ikiliyle yeniden kilitleniyor
+ * (deney 3'te sık görülen durum). Ölü küme (dead_mask) birebir aynı kalsa
+ * bile bu YENİ bir kilitlenmedir (seq değişti); dl_count ikinci kez de
+ * artmalı, yoksa izleyici programı süresiz takılı bırakır. */
+static void senaryo_ayni_ikili_tekrar_kilitlenir(void)
+{
+    printf("Senaryo 5: ayni ikili kurtarmadan sonra tekrar kilitleniyor\n");
+    reset_cfg();
+    g_cfg.buffer_count = 2;
+    strcpy(g_cfg.buffers[0].name, "A");
+    strcpy(g_cfg.buffers[1].name, "B");
+    g_cfg.thread_count = 2;
+    strcpy(g_cfg.threads[0].name, "P1");
+    strcpy(g_cfg.threads[1].name, "C2");
+
+    dl_start();
+    dl_stop();
+
+    dl_acquired(0, 0);
+    dl_acquired(1, 1);
+    dl_wait_begin(0, WAIT_LOCK, 1);
+    dl_wait_begin(1, WAIT_LOCK, 0);
+
+    long once = dl_count();
+    dl_test_scan_once();
+    long twice = dl_count();
+    check("ilk kilitlenme tespit edildi", twice == once + 1);
+
+    /* Kurban (sync.c'de olacagi gibi) kilitlerini birakip beklemeyi
+     * bitirir, sonra ayni iki kilidi yine ters sirada alip tekrar
+     * birbirini bekler. dl_wait_end/dl_wait_begin seq'i artirir. */
+    dl_wait_end(0);
+    dl_wait_end(1);
+    dl_released(0, 0);
+    dl_released(1, 1);
+
+    dl_acquired(0, 0);
+    dl_acquired(1, 1);
+    dl_wait_begin(0, WAIT_LOCK, 1);
+    dl_wait_begin(1, WAIT_LOCK, 0);
+
+    long before2 = dl_count();
+    dl_test_scan_once();
+    long after2 = dl_count();
+    check("ayni ikili tekrar kilitlenince de yeni kilitlenme sayildi (eski hata: sayilmiyordu)",
+          after2 == before2 + 1);
+}
+
 int main(void)
 {
     senaryo_2li_dongu();
     senaryo_3lu_dongu();
     senaryo_dongu_yok();
     senaryo_deney5_tuzagi();
+    senaryo_ayni_ikili_tekrar_kilitlenir();
 
     if (failures == 0) {
         printf("\nTUM TESTLER GECTI\n");
