@@ -1,7 +1,9 @@
 /* tests/test_metrics.c — metrics.c için elle kurulmuş Config ile test.
- * Sahibi: Kişi 3. now_ns/sleep_ms henüz Kişi 1 tarafından yazılmadığı
- * (iskelet durumunda) için metrics_report'un bu durumdaki yedek yoluna
- * (elapsed_s <= 0 ise cfg->duration_s kullan) göre doğrulama yapar.
+ * Sahibi: İlhan Yiğit Şenel. Bu dalda src/common/utils.c hâlâ iskelet
+ * (now_ns 0 döner) olduğundan elapsed_s <= 0 çıkar; metrics_report'un bu
+ * durumdaki yedek yoluna (elapsed_s <= 0 ise cfg->duration_s kullan) göre
+ * doğrulama yapar. main dalındaki gerçek utils.c ile birleşince gerçek
+ * süre ölçülür, test yine geçer.
  *
  * Paylaşılan Makefile'a dokunmaz; şu şekilde derlenip çalıştırılır:
  *   gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -pthread -Isrc \

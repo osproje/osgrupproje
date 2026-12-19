@@ -3,7 +3,7 @@
 # calistirir, tam ciktiyi sonuclar/tam/ altina (yerel inceleme icin,
 # repoya eklenmez), ilk 40 satir + performans tablosundan olusan kisa
 # ozeti sonuclar/deneyN_ozet.txt olarak (repoya eklenebilir) kaydeder.
-# Sahibi: Kişi 3.
+# Sahibi: İlhan Yiğit Şenel.
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
