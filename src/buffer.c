@@ -158,6 +158,7 @@ bool buffer_try_get_locked(Buffer *b, int *item)
 }
 
 /* item'ı tampona ekler; tampon doluysa yer açılana kadar not_full'da bekler.
+ * Beklediyse w->stats.cond_waits'i (kaç sync_wait turu sürerse sürsün) 1 artırır.
  * Dönüş: SYNC_OK -> eklendi. SYNC_STOP / SYNC_VICTIM -> eklenmedi.
  * Kilit: girişte ve çıkışta b->mutex tutulmaz; içeride sync_lock ile alınır,
  * her dönüş yolunda sync_unlock ile bırakılır. */
@@ -167,7 +168,12 @@ SyncResult buffer_put(Worker *w, Buffer *b, int item)
     if (r != SYNC_OK)
         return r;                       /* kilit alınmadı, bırakılacak bir şey yok */
 
+    bool counted = false;               /* bu çağrı en fazla 1 bekleme sayar */
     while (buffer_is_full(b)) {         /* sahte uyanmaya karşı while */
+        if (!counted) {
+            w->stats.cond_waits++;
+            counted = true;
+        }
         r = sync_wait(w, b, WAIT_NOT_FULL);
         if (r != SYNC_OK) {
             sync_unlock(w, b);
@@ -180,7 +186,7 @@ SyncResult buffer_put(Worker *w, Buffer *b, int item)
 }
 
 /* Tampondan bir öğe çıkarıp *item'a yazar; tampon boşsa öğe gelene kadar
- * not_empty'de bekler.
+ * not_empty'de bekler. Beklediyse w->stats.cond_waits'i 1 artırır.
  * Dönüş: SYNC_OK -> *item geçerli. SYNC_STOP / SYNC_VICTIM -> öğe alınmadı.
  * Kilit: girişte ve çıkışta b->mutex tutulmaz; içeride sync_lock ile alınır,
  * her dönüş yolunda sync_unlock ile bırakılır. */
@@ -190,7 +196,12 @@ SyncResult buffer_get(Worker *w, Buffer *b, int *item)
     if (r != SYNC_OK)
         return r;
 
+    bool counted = false;               /* bu çağrı en fazla 1 bekleme sayar */
     while (buffer_is_empty(b)) {        /* sahte uyanmaya karşı while */
+        if (!counted) {
+            w->stats.cond_waits++;
+            counted = true;
+        }
         r = sync_wait(w, b, WAIT_NOT_EMPTY);
         if (r != SYNC_OK) {
             sync_unlock(w, b);
