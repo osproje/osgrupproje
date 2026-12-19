@@ -1,7 +1,7 @@
 /* deadlock.c — Kilitlenme (deadlock) izleyicisi: bekleme grafiğini tutar,
  * 200 ms'de bir graf indirgeme yöntemiyle tarar, döngüleri bulur ve
  * mümkünse bir kurban seçerek kurtarmaya çalışır.
- * Sahibi: Kişi 3. */
+ * Sahibi: İlhan Yiğit Şenel. */
 #include "common/ortak.h"
 #include <stdio.h>
 #include <string.h>
