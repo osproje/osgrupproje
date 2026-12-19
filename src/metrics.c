@@ -29,6 +29,7 @@ void metrics_report(const Config *cfg, const char *csv_path)
     }
 
     long total_produced = 0, total_consumed = 0;
+    long producer_produced = 0;          /* yalnızca üretici (P) iş parçacıkları */
     long total_lock_waits = 0, total_cond_waits = 0;
     long long total_lock_wait_ns = 0, total_cond_wait_ns = 0;
     long total_victims = 0;
@@ -36,6 +37,8 @@ void metrics_report(const Config *cfg, const char *csv_path)
     for (int i = 0; i < cfg->thread_count; i++) {
         const ThreadStats *s = &cfg->threads[i].stats;
         total_produced      += s->produced;
+        if (cfg->threads[i].is_producer)
+            producer_produced += s->produced;
         total_consumed      += s->consumed;
         total_lock_waits    += s->lock_waits;
         total_cond_waits    += s->cond_waits;
@@ -55,7 +58,12 @@ void metrics_report(const Config *cfg, const char *csv_path)
         ? ((double)total_cond_wait_ns / 1e6) / (double)total_cond_waits
         : 0.0;
 
+    /* Tüketim verimi: bütün tüketimler / süre. Öğeler tamponlar arasında
+     * dolaşıyorsa (deney 5) her aktarım ayrı sayılır.
+     * Üretici verimi: yalnızca üretici (P) iş parçacıklarının ürettiği / süre;
+     * sisteme saniyede giren yeni öğe sayısıdır. */
     double throughput = elapsed_s > 0.0 ? (double)total_consumed / elapsed_s : 0.0;
+    double producer_throughput = elapsed_s > 0.0 ? (double)producer_produced / elapsed_s : 0.0;
 
     struct rusage ru;
     getrusage(RUSAGE_SELF, &ru);
@@ -70,7 +78,8 @@ void metrics_report(const Config *cfg, const char *csv_path)
     printf("Sure                     : %.2f sn (yapilandirma: %d sn)\n", elapsed_s, cfg->duration_s);
     printf("Toplam uretilen          : %ld\n", total_produced);
     printf("Toplam tuketilen         : %ld\n", total_consumed);
-    printf("Verim (throughput)       : %.2f oge/sn\n", throughput);
+    printf("Uretici verimi           : %.2f oge/sn\n", producer_throughput);
+    printf("Tuketim verimi           : %.2f oge/sn\n", throughput);
     printf("Ortalama bekleme (tum)   : %.3f ms\n", avg_wait_ms);
     printf("  - kilit bekleme ort.   : %.3f ms (%ld bekleme)\n", avg_lock_wait_ms, total_lock_waits);
     printf("  - kosul bekleme ort.   : %.3f ms (%ld bekleme)\n", avg_cond_wait_ms, total_cond_waits);
@@ -117,7 +126,7 @@ void metrics_report(const Config *cfg, const char *csv_path)
     if (need_header) {
         fprintf(f,
                 "zaman_damgasi,sure_s,tampon_sayisi,is_parcacigi_sayisi,"
-                "toplam_uretilen,toplam_tuketilen,verim_oge_sn,"
+                "toplam_uretilen,toplam_tuketilen,uretici_verimi_oge_sn,tuketim_verimi_oge_sn,"
                 "ort_bekleme_ms,ort_kilit_bekleme_ms,ort_kosul_bekleme_ms,"
                 "cpu_kullanici_s,cpu_sistem_s,kilitlenme_sayisi,kilitlenme_dk_sikligi,"
                 "kurban_sayisi\n");
@@ -128,9 +137,9 @@ void metrics_report(const Config *cfg, const char *csv_path)
     struct tm tm_buf;
     strftime(ts, sizeof(ts), "%Y-%m-%d %H:%M:%S", localtime_r(&now, &tm_buf));
 
-    fprintf(f, "%s,%.2f,%d,%d,%ld,%ld,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%ld,%.3f,%ld\n",
+    fprintf(f, "%s,%.2f,%d,%d,%ld,%ld,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%ld,%.3f,%ld\n",
             ts, elapsed_s, cfg->buffer_count, cfg->thread_count,
-            total_produced, total_consumed, throughput,
+            total_produced, total_consumed, producer_throughput, throughput,
             avg_wait_ms, avg_lock_wait_ms, avg_cond_wait_ms,
             cpu_user_s, cpu_sys_s, dl, dl_per_min, total_victims);
 

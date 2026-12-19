@@ -52,6 +52,7 @@ int main(int argc, char **argv)
     atomic_store(&g_cfg.buffers[1].contended, 2);
 
     strcpy(g_cfg.threads[0].name, "P1");
+    g_cfg.threads[0].is_producer = true;
     g_cfg.threads[0].stats.produced = 100;
     g_cfg.threads[0].stats.lock_waits = 10;
     g_cfg.threads[0].stats.lock_wait_ns = 10000000; /* 10 ms toplam */
@@ -76,10 +77,30 @@ int main(int argc, char **argv)
         char row[1024];
         bool has_header = (fgets(header, sizeof(header), f) != NULL);
         bool has_row = (fgets(row, sizeof(row), f) != NULL);
-        check("CSV basligi yazildi", has_header && strstr(header, "verim_oge_sn") != NULL);
+        check("CSV basligi yazildi", has_header
+              && strstr(header, "uretici_verimi_oge_sn") != NULL
+              && strstr(header, "tuketim_verimi_oge_sn") != NULL);
         check("CSV veri satiri yazildi", has_row);
         if (has_row) {
             check("veri satirinda toplam_uretilen=100 var", strstr(row, ",100,") != NULL);
+            /* Başlıktaki sıraya göre üretici ve tüketim verimini oku: süre
+             * aynı olduğundan oranları 100 (yalnızca P1) / 143 (C1+C2) olmalı. */
+            double uretici = -1, tuketim = -1;
+            char hcopy[1024], rcopy[1024];
+            snprintf(hcopy, sizeof hcopy, "%s", header);
+            snprintf(rcopy, sizeof rcopy, "%s", row);
+            char *hs, *rs;
+            char *h = strtok_r(hcopy, ",\n", &hs);
+            char *r = strtok_r(rcopy, ",\n", &rs);
+            while (h != NULL && r != NULL) {
+                if (strcmp(h, "uretici_verimi_oge_sn") == 0) uretici = atof(r);
+                if (strcmp(h, "tuketim_verimi_oge_sn") == 0) tuketim = atof(r);
+                h = strtok_r(NULL, ",\n", &hs);
+                r = strtok_r(NULL, ",\n", &rs);
+            }
+            double oran = tuketim > 0 ? uretici / tuketim : -1;
+            check("uretici verimi / tuketim verimi = 100/143",
+                  oran > 100.0 / 143.0 - 0.001 && oran < 100.0 / 143.0 + 0.001);
         }
         fclose(f);
     }
