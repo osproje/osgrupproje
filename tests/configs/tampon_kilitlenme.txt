@@ -1,0 +1,16 @@
+// Gerçek tampon kilitlenmesi: P1 A'yı doldurur, C1 A'dan B'ye, C2 B'den
+// A'ya taşır. Öğeler sistemden hiç çıkmadığı için kısa sürede A ve B dolar:
+// P1 ve C2 A'da yer, C1 B'de yer bekler. Kilit döngüsü yoktur; izleyici
+// kilitlenmeyi tam 1 kez raporlamalı, kurban seçmemeli ve program süre
+// dolunca kendiliğinden kapanmalıdır.
+A[2]
+B[2]
+t:5
+
+P1>A
+A>C1>B
+B>C2>A
+
+P1:5
+C1:5
+C2:5
