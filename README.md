@@ -112,6 +112,17 @@ Köşeli parantezdeki değer programın başlangıcından beri geçen süredir
 yeniden üreten iş parçacığı değeri bir artırarak aktarır. Günlük kendi
 mutex'ini kullanır; tampon kilitlerinden bağımsızdır.
 
+## Deneyler
+
+```sh
+./deneyleri_calistir.sh   # 5 deneyi sırayla çalıştırır (her biri 60 sn, toplam ~5 dk)
+```
+
+Çıktılar `sonuclar/` altına yazılır: her deney için `deneyN_ozet.txt` (terminal
+çıktısının başı, kilitlenme bildirimleri, performans raporu, tampon tutarlılığı)
+ve bütün deneylerin metrikleri için `ozet.csv`. Tam çıktılar
+`sonuclar/tam/` altındadır ve repoya eklenmez.
+
 ## Dizin yapısı
 
 ```text
@@ -131,6 +142,8 @@ src/
   deadlock.c       kilitlenme tespiti
   metrics.c        performans ölçümü
 configs/           deney yapılandırmaları
+deneyleri_calistir.sh   deneyleri çalıştıran betik
+sonuclar/          deney çıktıları
 tests/             çekirdek, izleyici, metrik ve uçtan uca testler
 tests/girdi/       girdi modüllerinin (config, logger, üretici/tüketici) testleri
 docs/              ödev belgesi ve rapor

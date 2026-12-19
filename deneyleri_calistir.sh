@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # deneyleri_calistir.sh — configs/deney1..5.txt'yi sırayla ./proje ile
 # çalıştırır, tam çıktıyı sonuclar/tam/ altına (yerel inceleme için,
-# repoya eklenmez), ilk 40 satır + performans tablosundan oluşan kısa
-# özeti sonuclar/deneyN_ozet.txt olarak (repoya eklenebilir) kaydeder.
+# repoya eklenmez), ilk 40 satır, izleyicinin ilk kilitlenme bildirimleri,
+# performans tablosu ve tampon tutarlılığından oluşan kısa özeti
+# sonuclar/deneyN_ozet.txt olarak (repoya eklenebilir) kaydeder.
 # Her deney temiz başlar: o deneyin önceki logs/deneyN.log, logs/deneyN.csv,
 # tam çıktısı ve özeti çalıştırmadan önce silinir (metrics.c CSV'ye ekleme
 # kipinde yazdığı için silinmezse eski koşuların satırları birikirdi).
@@ -60,12 +61,31 @@ for i in 1 2 3 4 5; do
         echo "## Çıktının başı (ilk 40 satır)"
         head -n 40 "$full_log" 2>/dev/null
         echo
+        echo "## Kilitlenme izleyicisi (ilk 25 satır)"
+        if grep -q "İZLEYİCİ" "$full_log" 2>/dev/null; then
+            grep "İZLEYİCİ" "$full_log" | head -n 25
+        else
+            echo "(izleyici hiçbir kilitlenme bildirmedi)"
+        fi
+        echo
         echo "## Performans raporu"
         awk '/PERFORMANS RAPORU/,/^===+$/' "$full_log" 2>/dev/null
+        echo
+        echo "## Tampon tutarlılığı"
+        grep -E "^  [A-Z] +put=" "$full_log" 2>/dev/null
     } > "$ozet"
 
     echo "  özet -> $ozet"
 done
+
+# Bütün deneylerin CSV satırlarını tek tabloda topla (rapordaki tablo için).
+{
+    echo "deney,$(head -n 1 logs/deney1.csv 2>/dev/null)"
+    for i in 1 2 3 4 5; do
+        [ -f "logs/deney${i}.csv" ] && echo "deney$i,$(tail -n 1 "logs/deney${i}.csv")"
+    done
+} > "$OUT_DIR/ozet.csv"
+echo "tablo -> $OUT_DIR/ozet.csv"
 
 echo
 if [ "$basarisiz" -eq 0 ]; then

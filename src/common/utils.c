@@ -20,7 +20,10 @@ long long now_ns(void)
 
 /* Çağıran iş parçacığını ms milisaniye uyutur (nanosleep). Bir sinyal
  * uykuyu bölerse (EINTR) kalan süre kadar yeniden uyur. ms <= 0 ise hemen döner.
- * Kilit: hiçbir kilit tutmaz; tampon kilidi tutarken çağrılmamalıdır. */
+ * sleep() yalnızca tam saniye uyuttuğu, yapılandırmadaki süreler ise
+ * milisaniye olduğu için onun yerine nanosleep kullanılır.
+ * Kilit: hiçbir kilit almaz. Tampon kilidi tutarken çağrılmamalıdır; tek
+ * istisna, kilitlenmeyi bilerek oluşturan iki kilitli kiptir (deney 3). */
 void sleep_ms(int ms)
 {
     if (ms <= 0)
