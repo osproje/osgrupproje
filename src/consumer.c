@@ -37,7 +37,6 @@ static bool aktar_normal(Worker *w, Buffer *out, int item)
         }
         if (r == SYNC_STOP)
             return false;
-        w->stats.victim_count++;
         log_event(w->name, "kilitlenme kurbanı seçildi; %d öğesini %s'ye yeniden deneyecek",
                   item, out->name);
     }
@@ -55,7 +54,6 @@ static bool tuket_normal(Worker *w, Buffer *in, Buffer *out)
     if (r == SYNC_STOP)
         return false;
     if (r == SYNC_VICTIM) {                 /* öğe alınmadı, kilit bizde değil */
-        w->stats.victim_count++;
         log_event(w->name, "kilitlenme kurbanı seçildi; %s'den yeniden alacak",
                   in->name);
         return true;

@@ -33,7 +33,6 @@ static UretimSonucu uret_normal(Worker *w, Buffer *out, int item)
         if (r == SYNC_STOP)
             return URETIM_DUR;
         /* SYNC_VICTIM: buffer_put öğeyi eklemedi ve kilit bizde değil. */
-        w->stats.victim_count++;
         log_event(w->name, "kilitlenme kurbanı seçildi; %d öğesini yeniden deneyecek",
                   item);
     }
