@@ -1,0 +1,39 @@
+// Deney 3: Kilitlenme. 4 uretici, 5 tuketici, A[5], B[5], t:60.
+// Is parcacigi yapisi kilitlenmeyi yapay olarak olusturacak sekilde
+// tasarlandi: 9 is parcaciginin hepsi A ve B kilitlerini zit sirada alir
+// (P1..P4 -> A,B sirasi; C1..C5 -> B,A sirasi), bkz. "#" satirlari.
+// Beklenen: cok sayida kilit dongusu, izleyici tarafindan loglanmali.
+A[5]
+B[5]
+t:60
+
+P1>A
+P2>A
+P3>B
+P4>B
+
+A>C1
+A>C2
+B>C3
+B>C4
+B>C5
+
+P1:10
+P2:10
+P3:10
+P4:10
+C1:10
+C2:10
+C3:10
+C4:10
+C5:10
+
+P1#A,B
+P2#A,B
+P3#A,B
+P4#A,B
+C1#B,A
+C2#B,A
+C3#B,A
+C4#B,A
+C5#B,A
