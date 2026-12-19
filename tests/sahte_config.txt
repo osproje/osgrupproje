@@ -1,0 +1,1 @@
+# sahte_moduller.c ile kullanılır; içeriği okunmaz (yapılandırma sabittir).

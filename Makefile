@@ -5,6 +5,7 @@
 #   make test       -> çekirdek birim testi (build/test_buffer)
 #   make test-tsan  -> aynı test ThreadSanitizer ile
 #   make test-asan  -> aynı test AddressSanitizer + UBSan ile
+#   make test-main  -> main.c'nin akışı, sahte modüllerle (build/proje_sahte)
 #   make clean      -> derleme çıktılarını siler
 
 CC      := gcc
@@ -17,7 +18,7 @@ OBJS := $(patsubst src/%.c,build/%.o,$(SRCS))
 
 TARGET := proje
 
-.PHONY: all tsan asan test test-tsan test-asan clean
+.PHONY: all tsan asan test test-tsan test-asan test-main clean
 
 all: $(TARGET)
 
@@ -58,6 +59,14 @@ test-asan: $(TEST_SRCS) $(HDRS)
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(SAN_FLAGS) -fsanitize=address,undefined -o build/test_buffer_asan $(TEST_SRCS)
 	./build/test_buffer_asan
+
+# main.c'yi Kişi 2/3 modülleri yerine tests/sahte_moduller.c ile bağlar.
+MAIN_TEST_SRCS := src/main.c tests/sahte_moduller.c $(CORE_SRCS)
+
+test-main: $(MAIN_TEST_SRCS) $(HDRS)
+	@mkdir -p build
+	$(CC) $(CFLAGS) -O2 -g -Wl,--wrap=pthread_create -o build/proje_sahte $(MAIN_TEST_SRCS)
+	./build/proje_sahte tests/sahte_config.txt -q
 
 clean:
 	rm -rf build $(TARGET) $(TARGET)_tsan $(TARGET)_asan
