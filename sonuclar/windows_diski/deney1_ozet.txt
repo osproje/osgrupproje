@@ -1,0 +1,75 @@
+# Deney 1 -- configs/deney1.txt
+
+## Çıktının başı (ilk 40 satır)
+[0.000] main başladı: 1 tampon, 4 iş parçacığı, 60 sn
+Çalışıyor: configs/deney1.txt (60 sn, Ctrl+C ile erken bitirilebilir)  log: logs/deney1.log
+[0.001] P1 üretici başladı: hedef A, periyot 10 ms
+[0.001] P2 üretici başladı: hedef A, periyot 10 ms
+[0.001] C1 tüketici başladı: kaynak A, süre 10 ms
+[0.001] C1 A kilidini aldı
+[0.001] C2 tüketici başladı: kaynak A, süre 10 ms
+[0.001] C2 A kilidini aldı
+[0.011] P1 A kilidini aldı
+[0.011] P1 A kilidini bıraktı
+[0.011] P1 üretti 100000 -> A
+[0.011] P2 A kilidini aldı
+[0.011] P2 A kilidini bıraktı
+[0.011] P2 üretti 200000 -> A
+[0.011] C1 A kilidini bıraktı
+[0.011] C1 tüketti 100000 <- A
+[0.012] C2 A kilidini bıraktı
+[0.012] C2 tüketti 200000 <- A
+[0.021] P1 A kilidini aldı
+[0.021] P1 A kilidini bıraktı
+[0.021] P1 üretti 100001 -> A
+[0.021] P2 A kilidini aldı
+[0.021] P2 A kilidini bıraktı
+[0.021] P2 üretti 200001 -> A
+[0.022] C1 A kilidini aldı
+[0.022] C1 A kilidini bıraktı
+[0.022] C1 tüketti 100001 <- A
+[0.022] C2 A kilidini aldı
+[0.022] C2 A kilidini bıraktı
+[0.022] C2 tüketti 200001 <- A
+[0.031] P1 A kilidini aldı
+[0.031] P1 A kilidini bıraktı
+[0.031] P1 üretti 100002 -> A
+[0.033] P2 A kilidini aldı
+[0.033] P2 A kilidini bıraktı
+[0.033] P2 üretti 200002 -> A
+[0.033] C1 A kilidini aldı
+[0.033] C1 A kilidini bıraktı
+[0.033] C1 tüketti 100002 <- A
+[0.033] C2 A kilidini aldı
+
+## Kilitlenme izleyicisi (ilk 25 satır)
+(izleyici hiçbir kilitlenme bildirmedi)
+
+## Performans raporu
+==================== PERFORMANS RAPORU ====================
+Süre                     : 60.02 sn (yapılandırma: 60 sn)
+Toplam üretilen          : 11287
+Toplam tüketilen         : 11282
+Üretici verimi           : 188.05 öğe/sn
+Tüketim verimi           : 187.96 öğe/sn
+Ortalama bekleme (tüm)   : 1.590 ms
+  - kilit bekleme ort.   : 1.666 ms (1723 bekleme)
+  - koşul bekleme ort.   : 0.430 ms (114 bekleme)
+CPU kullanımı            : 0.436 sn kullanıcı, 0.867 sn sistem
+Kilitlenme sayısı        : 0 (0.00 / dakika)
+Kurban seçilme sayısı    : 0
+
+-- İş parçacığı başına bloke süre --
+İsim       Üretilen  Tüketilen      Kilit(ms)      Koşul(ms)
+P1             5651          0        644.758          4.956
+P2             5636          0        796.730          8.540
+C1                0       5640        606.379         18.065
+C2                0       5642        823.133         17.441
+
+-- Tampon başına çekişme --
+İsim         Ekleme    Çıkarma   Kapasite      Çekişme
+A             11287      11282          6         1723
+=============================================================
+
+## Tampon tutarlılığı
+  A   put=11287 get=11282 kalan=5  TAMAM

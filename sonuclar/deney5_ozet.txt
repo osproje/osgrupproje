@@ -28,19 +28,19 @@
 [0.100] P2 A kilidini aldı
 [0.100] P2 A kilidini bıraktı
 [0.100] P2 üretti 200000 -> A
+[0.100] C1 A kilidini bıraktı
+[0.100] C1 tüketti 200000 <- A
 [0.100] P1 A kilidini aldı
 [0.100] P1 A kilidini bıraktı
 [0.100] P1 üretti 100000 -> A
-[0.100] C2 A kilidini bıraktı
-[0.100] C2 tüketti 200000 <- A
-[0.100] C1 A kilidini bıraktı
-[0.100] C1 tüketti 100000 <- A
-[0.110] C2 B kilidini aldı
-[0.110] C2 B kilidini bıraktı
-[0.110] C2 üretti 200001 -> B
-[0.110] C2 A kilidini aldı
+[0.100] C9 A kilidini bıraktı
+[0.100] C9 tüketti 100000 <- A
 [0.110] C1 B kilidini aldı
 [0.110] C1 B kilidini bıraktı
+[0.110] C1 üretti 200001 -> B
+[0.110] C1 A kilidini aldı
+[0.110] C5 B kilidini bıraktı
+[0.110] C5 tüketti 200001 <- B
 
 ## Kilitlenme izleyicisi (ilk 25 satır)
 (izleyici hiçbir kilitlenme bildirmedi)
@@ -48,38 +48,38 @@
 ## Performans raporu
 ==================== PERFORMANS RAPORU ====================
 Süre                     : 60.06 sn (yapılandırma: 60 sn)
-Toplam üretilen          : 3588
-Toplam tüketilen         : 3588
+Toplam üretilen          : 2718
+Toplam tüketilen         : 2718
 Üretici verimi           : 19.91 öğe/sn
-Tüketim verimi           : 59.74 öğe/sn
-Ortalama bekleme (tüm)   : 134.587 ms
-  - kilit bekleme ort.   : 0.061 ms (591 bekleme)
-  - koşul bekleme ort.   : 156.683 ms (3598 bekleme)
-CPU kullanımı            : 0.172 sn kullanıcı, 0.439 sn sistem
+Tüketim verimi           : 45.26 öğe/sn
+Ortalama bekleme (tüm)   : 204.314 ms
+  - kilit bekleme ort.   : 0.092 ms (74 bekleme)
+  - koşul bekleme ort.   : 209.853 ms (2728 bekleme)
+CPU kullanımı            : 0.326 sn kullanıcı, 0.425 sn sistem
 Kilitlenme sayısı        : 0 (0.00 / dakika)
 Kurban seçilme sayısı    : 0
 
 -- İş parçacığı başına bloke süre --
 İsim       Üretilen  Tüketilen      Kilit(ms)      Koşul(ms)
-P1              598          0          6.111          0.000
-P2              598          0          3.697          0.000
-C1              598        598          5.775      53926.360
-C2              598        598          6.205      53925.220
-C3              136        136          1.820      58657.222
-C4              136        136          0.908      58656.877
-C5              459        459          5.679      55351.082
-C6              443        443          4.265      55516.278
-C7                3          3          0.200      60013.874
-C8               19         19          0.217      59848.480
-C9                0        598          0.590      53925.318
-C10               0        598          0.700      53926.337
+P1              598          0          4.776          0.000
+P2              598          0          1.710          0.000
+C1              554        554          0.258      54369.725
+C2              207        207          0.000      57876.460
+C3              203        203          0.000      57940.968
+C4               98         98          0.000      59040.344
+C5               74         74          0.000      59266.262
+C6              114        114          0.000      58869.053
+C7               54         54          0.062      59475.091
+C8              218        218          0.000      57783.817
+C9                0        451          0.000      55424.569
+C10               0        745          0.000      52433.435
 
 -- Tampon başına çekişme --
 İsim         Ekleme    Çıkarma   Kapasite      Çekişme
-A              2392       2392          5          407
-B              1196       1196          5          184
+A              1957       1957          5           74
+B               761        761          5            0
 =============================================================
 
 ## Tampon tutarlılığı
-  A   put=2392 get=2392 kalan=0  TAMAM
-  B   put=1196 get=1196 kalan=0  TAMAM
+  A   put=1957 get=1957 kalan=0  TAMAM
+  B   put=761 get=761 kalan=0  TAMAM

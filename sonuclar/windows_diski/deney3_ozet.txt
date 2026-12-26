@@ -1,0 +1,106 @@
+# Deney 3 -- configs/deney3.txt
+
+## Çıktının başı (ilk 40 satır)
+[0.001] main başladı: 2 tampon, 9 iş parçacığı, 60 sn
+Çalışıyor: configs/deney3.txt (60 sn, Ctrl+C ile erken bitirilebilir)  log: logs/deney3.log
+[0.002] P1 üretici başladı: hedef A, periyot 10 ms, iki kilitli kip
+[0.002] P2 üretici başladı: hedef A, periyot 10 ms, iki kilitli kip
+[0.002] P3 üretici başladı: hedef B, periyot 10 ms, iki kilitli kip
+[0.002] P4 üretici başladı: hedef B, periyot 10 ms, iki kilitli kip
+[0.002] C1 tüketici başladı: kaynak A, süre 10 ms, iki kilitli kip
+[0.002] C1 B kilidini aldı
+[0.002] C1 A kilidini aldı
+[0.002] C1 A kilidini bıraktı
+[0.002] C1 B kilidini bıraktı
+[0.002] C2 tüketici başladı: kaynak A, süre 10 ms, iki kilitli kip
+[0.004] C2 B kilidini aldı
+[0.004] C3 tüketici başladı: kaynak B, süre 10 ms, iki kilitli kip
+[0.004] C4 tüketici başladı: kaynak B, süre 10 ms, iki kilitli kip
+[0.005] C5 tüketici başladı: kaynak B, süre 10 ms, iki kilitli kip
+[0.006] C2 A kilidini aldı
+[0.006] C2 A kilidini bıraktı
+[0.006] C2 B kilidini bıraktı
+[0.006] C3 B kilidini aldı
+[0.006] C3 A kilidini aldı
+[0.006] C3 A kilidini bıraktı
+[0.006] C3 B kilidini bıraktı
+[0.006] C4 B kilidini aldı
+[0.006] C4 A kilidini aldı
+[0.006] C4 A kilidini bıraktı
+[0.006] C4 B kilidini bıraktı
+[0.006] C5 B kilidini aldı
+[0.007] C5 A kilidini aldı
+[0.007] C5 A kilidini bıraktı
+[0.007] C5 B kilidini bıraktı
+[0.012] P2 A kilidini aldı
+[0.012] P2 B kilidini aldı
+[0.012] P2 üretti 200000 -> A (iki kilit tutarken)
+[0.012] P2 B kilidini bıraktı
+[0.012] P2 A kilidini bıraktı
+[0.012] P1 A kilidini aldı
+[0.012] C1 B kilidini aldı
+[0.223] İZLEYİCİ Bloke iş parçacıkları: P1, P2, P3, P4, C1, C2, C3, C4, C5
+[0.224] İZLEYİCİ Kaynak çekişmesi: A kilidi için 4 iş parçacığı bekliyor
+
+## Kilitlenme izleyicisi (ilk 25 satır)
+[0.223] İZLEYİCİ Bloke iş parçacıkları: P1, P2, P3, P4, C1, C2, C3, C4, C5
+[0.224] İZLEYİCİ Kaynak çekişmesi: A kilidi için 4 iş parçacığı bekliyor
+[0.224] İZLEYİCİ Kaynak çekişmesi: B kilidi için 5 iş parçacığı bekliyor
+[0.224] İZLEYİCİ Kilit döngüsü tespit edildi: P1 -> B (sahibi C1) -> A (sahibi P1)
+[0.224] İZLEYİCİ P1 kurban seçildi: kilitlerini bırakıp yeniden deneyecek
+[0.446] İZLEYİCİ Bloke iş parçacıkları: P1, P2, P3, P4, C1, C2, C3, C4, C5
+[0.446] İZLEYİCİ Kaynak çekişmesi: A kilidi için 4 iş parçacığı bekliyor
+[0.446] İZLEYİCİ Kaynak çekişmesi: B kilidi için 5 iş parçacığı bekliyor
+[0.446] İZLEYİCİ Kilit döngüsü tespit edildi: P2 -> B (sahibi C1) -> A (sahibi P2)
+[0.446] İZLEYİCİ C1 kurban seçildi: kilitlerini bırakıp yeniden deneyecek
+[0.668] İZLEYİCİ Bloke iş parçacıkları: P1, P2, P3, P4, C1, C2, C3, C4, C5
+[0.668] İZLEYİCİ Kaynak çekişmesi: A kilidi için 4 iş parçacığı bekliyor
+[0.670] İZLEYİCİ Kaynak çekişmesi: B kilidi için 5 iş parçacığı bekliyor
+[0.670] İZLEYİCİ Kilit döngüsü tespit edildi: P1 -> B (sahibi C5) -> A (sahibi P1)
+[0.670] İZLEYİCİ P1 kurban seçildi: kilitlerini bırakıp yeniden deneyecek
+[0.892] İZLEYİCİ Bloke iş parçacıkları: P1, P2, P3, P4, C1, C2, C3, C4, C5
+[0.892] İZLEYİCİ Kaynak çekişmesi: A kilidi için 4 iş parçacığı bekliyor
+[0.892] İZLEYİCİ Kaynak çekişmesi: B kilidi için 5 iş parçacığı bekliyor
+[0.892] İZLEYİCİ Kilit döngüsü tespit edildi: P2 -> B (sahibi C5) -> A (sahibi P2)
+[0.892] İZLEYİCİ C5 kurban seçildi: kilitlerini bırakıp yeniden deneyecek
+[1.113] İZLEYİCİ Bloke iş parçacıkları: P1, P2, P3, P4, C1, C2, C3, C4, C5
+[1.113] İZLEYİCİ Kaynak çekişmesi: A kilidi için 4 iş parçacığı bekliyor
+[1.113] İZLEYİCİ Kaynak çekişmesi: B kilidi için 5 iş parçacığı bekliyor
+[1.113] İZLEYİCİ Kilit döngüsü tespit edildi: P2 -> B (sahibi C2) -> A (sahibi P2)
+[1.113] İZLEYİCİ P2 kurban seçildi: kilitlerini bırakıp yeniden deneyecek
+
+## Performans raporu
+==================== PERFORMANS RAPORU ====================
+Süre                     : 60.04 sn (yapılandırma: 60 sn)
+Toplam üretilen          : 51
+Toplam tüketilen         : 47
+Üretici verimi           : 0.85 öğe/sn
+Tüketim verimi           : 0.78 öğe/sn
+Ortalama bekleme (tüm)   : 730.198 ms
+  - kilit bekleme ort.   : 730.198 ms (735 bekleme)
+  - koşul bekleme ort.   : 0.000 ms (0 bekleme)
+CPU kullanımı            : 0.253 sn kullanıcı, 0.585 sn sistem
+Kilitlenme sayısı        : 266 (265.84 / dakika)
+Kurban seçilme sayısı    : 266
+
+-- İş parçacığı başına bloke süre --
+İsim       Üretilen  Tüketilen      Kilit(ms)      Koşul(ms)
+P1               10          0      59666.086          0.000
+P2               15          0      59577.170          0.000
+P3               12          0      59545.629          0.000
+P4               14          0      59603.857          0.000
+C1                0         11      59612.280          0.000
+C2                0         13      59610.674          0.000
+C3                0         11      59579.813          0.000
+C4                0          6      59747.992          0.000
+C5                0          6      59752.369          0.000
+
+-- Tampon başına çekişme --
+İsim         Ekleme    Çıkarma   Kapasite      Çekişme
+A                25         24          5          365
+B                26         23          5          370
+=============================================================
+
+## Tampon tutarlılığı
+  A   put=25 get=24 kalan=1  TAMAM
+  B   put=26 get=23 kalan=3  TAMAM
