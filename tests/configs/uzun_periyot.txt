@@ -1,0 +1,15 @@
+// Süre sonu testi: P1 ve C2'nin periyodu çalışma süresinden çok uzundur.
+// Program yine de t dolunca kapanmalı, uyuyan iş parçacıklarını periyotları
+// boyunca beklememelidir.
+A[5]
+t:2
+
+P1>A
+P2>A
+A>C1
+A>C2
+
+P1:20000
+P2:100
+C1:10
+C2:20000

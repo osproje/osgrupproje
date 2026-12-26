@@ -160,8 +160,9 @@ make test-asan   # aynı testler AddressSanitizer + UBSan ile
 `make test` sırayla çekirdek testini (`tests/test_buffer.c`), kilitlenme
 izleyicisi ve metrik testlerini (`tests/test_deadlock.c`, `tests/test_metrics.c`),
 girdi modüllerinin testlerini (`tests/girdi/calistir.sh`), main.c'nin akışını
-(sahte modüllerle) ve uçtan uca tampon kilitlenmesi testini
-(`tests/test_tampon_kilitlenme.sh`) çalıştırır. Bütün çıktılar `build/` altına
+(sahte modüllerle) ve iki uçtan uca testi çalıştırır: tampon kilitlenmesi
+(`tests/test_tampon_kilitlenme.sh`) ve periyotlar çalışma süresinden uzunken
+programın süre dolunca kapanması (`tests/test_sure_sonu.sh`). Bütün çıktılar `build/` altına
 yazılır. Girdi modüllerinin testleri tek başına da çalıştırılabilir:
 
 ```sh

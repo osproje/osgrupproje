@@ -4,7 +4,7 @@
 #   make asan   -> ./proje_asan  (AddressSanitizer + UBSan: bellek hataları)
 #   make test       -> bütün testler: çekirdek, kilitlenme izleyicisi, metrikler,
 #                      girdi modülleri (tests/girdi), main.c akışı ve uçtan uca
-#                      tampon kilitlenmesi. Bütün çıktılar build/ altına gider.
+#                      tampon kilitlenmesi ve süre sonu. Bütün çıktılar build/ altına gider.
 #   make test-tsan  -> aynı testler ThreadSanitizer ile
 #   make test-asan  -> aynı testler AddressSanitizer + UBSan ile
 #   make test-main  -> yalnızca main.c'nin akışı, sahte modüllerle
@@ -76,6 +76,8 @@ define RUN_TESTS
 	$(4) ./build/proje_sahte$(3) tests/sahte_config.txt -q
 	@echo "===== [$(1)] uçtan uca: tampon kilitlenmesi"
 	$(4) bash tests/test_tampon_kilitlenme.sh $(5)
+	@echo "===== [$(1)] uçtan uca: süre sonu"
+	$(4) bash tests/test_sure_sonu.sh $(5)
 	@echo "===== [$(1)] BÜTÜN TESTLER GEÇTİ"
 endef
 
