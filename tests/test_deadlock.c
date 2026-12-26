@@ -242,6 +242,65 @@ static void senaryo_ayni_ikili_tekrar_kilitlenir(void)
           after2 == before2 + 1);
 }
 
+/* Senaryo 6 için iki bağımsız döngüyü kurar: T0-T1 (A,B) ve T2-T3 (C,D). */
+static void iki_dongu_kur(void)
+{
+    for (int i = 0; i < 4; i++)
+        dl_acquired(i, i);
+    dl_wait_begin(0, WAIT_LOCK, 1);
+    dl_wait_begin(1, WAIT_LOCK, 0);
+    dl_wait_begin(2, WAIT_LOCK, 3);
+    dl_wait_begin(3, WAIT_LOCK, 2);
+}
+
+/* a ve b'den tam olarak biri kurbansa onun kimliğini, yoksa -1 döndürür;
+ * iki bayrağı da sıfırlar (sync_lock'un yapacağı gibi). */
+static int tek_kurban(int a, int b)
+{
+    bool va = atomic_exchange(&g_cfg.threads[a].victim, false);
+    bool vb = atomic_exchange(&g_cfg.threads[b].victim, false);
+    if (va == vb)
+        return -1;
+    return va ? a : b;
+}
+
+/* Senaryo 6: aynı anda iki bağımsız döngü. Her ikisi de aynı taramada
+ * çözülmeli; yalnızca ilki çözülürse ve o sürekli yeniden kilitlenirse
+ * ikincisi sonsuza dek kilitli kalır. Kurban her döngüde sırayla değişmeli. */
+static void senaryo_iki_bagimsiz_dongu(void)
+{
+    printf("Senaryo 6: iki bağımsız kilit döngüsü\n");
+    reset_cfg();
+    g_cfg.buffer_count = 4;
+    g_cfg.thread_count = 4;
+    for (int i = 0; i < 4; i++) {
+        snprintf(g_cfg.buffers[i].name, NAME_LEN, "%c", 'A' + i);
+        snprintf(g_cfg.threads[i].name, NAME_LEN, "T%d", i);
+    }
+
+    dl_start();
+    dl_stop();
+
+    iki_dongu_kur();
+    long before = dl_count();
+    dl_test_scan_once();
+    int k1 = tek_kurban(0, 1), k2 = tek_kurban(2, 3);
+    check("iki döngü iki kilitlenme sayıldı", dl_count() == before + 2);
+    check("her döngüden tam bir kurban seçildi", k1 >= 0 && k2 >= 0);
+
+    for (int i = 0; i < 4; i++) {
+        dl_wait_end(i);
+        dl_released(i, i);
+    }
+    iki_dongu_kur();
+    before = dl_count();
+    dl_test_scan_once();
+    int y1 = tek_kurban(0, 1), y2 = tek_kurban(2, 3);
+    check("yeniden kilitlenince ikisi de yine sayıldı", dl_count() == before + 2);
+    check("ikinci turda her döngüde diğer iş parçacığı kurban oldu",
+          y1 >= 0 && y2 >= 0 && y1 != k1 && y2 != k2);
+}
+
 int main(void)
 {
     senaryo_2li_dongu();
@@ -249,6 +308,7 @@ int main(void)
     senaryo_dongu_yok();
     senaryo_deney5_tuzagi();
     senaryo_ayni_ikili_tekrar_kilitlenir();
+    senaryo_iki_bagimsiz_dongu();
 
     if (failures == 0) {
         printf("\nTÜM TESTLER GEÇTİ\n");

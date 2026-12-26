@@ -60,7 +60,7 @@ static unsigned long long last_reported_signature;
 static unsigned long      reported_seq[MAX_THREADS];
 
 /* Kurtarma sırasında döngüdeki hep aynı iş parçacığının kurban seçilmemesi
- * için döner sayaç (bkz. report_lock_cycle_and_recover). */
+ * için döner sayaç (bkz. report_lock_cycles_and_recover). */
 static atomic_long victim_round = 0;
 
 /* n elemanlı anlık görüntüden (snap_wait, snap_owner) "canlı" kümesini
@@ -112,39 +112,46 @@ static void compute_alive(const WaitState *snap_wait, const int *snap_owner, int
 }
 
 /* Ölü kümedeki iş parçacıkları içinde yalnızca kilit bekleyenler (WAIT_LOCK)
- * üzerinden sahiplik zincirini izleyerek bir döngü arar. Bulursa döngüyü
- * "P1 -> B (sahibi C2) -> A (sahibi P1)" biçiminde günlüğe yazar ve
- * döngüdeki ilk iş parçacığını kurban seçer (victim = true). Döngü
- * bulunmazsa (kilitlenme yalnızca tampon beklemelerinden oluşuyorsa)
- * kurtarma yapılamadığını bir kez bildirir.
+ * üzerinden sahiplik zincirlerini izleyerek bütün kilit döngülerini bulur.
+ * Bir iş parçacığı aynı anda en fazla bir kilit beklediği için döngüler
+ * ayrıktır; gezilen düğümler 'seen' içinde tutulur, böylece aynı döngü iki kez
+ * raporlanmaz. Her döngüyü "P1 -> B (sahibi C2) -> A (sahibi P1)" biçiminde
+ * günlüğe yazar ve her birinden bir kurban seçer (victim = true). Yalnızca
+ * ilk döngü çözülseydi, o sürekli yeniden kilitlendiğinde diğerleri hiç
+ * çözülmezdi. Döngü yoksa (kilitlenme yalnızca tampon beklemelerinden
+ * oluşuyorsa) kurtarma yapılamadığını bildirir.
+ * Dönüş: bulunan döngü sayısı.
  * Kilit: tutmaz (yalnızca anlık görüntü üzerinde çalışır); victim
  * bayrağını atomik olarak günceller. */
-static void report_lock_cycle_and_recover(const WaitState *snap, const int *owner, int n, unsigned long long dead_mask)
+static int report_lock_cycles_and_recover(const WaitState *snap, const int *owner, int n, unsigned long long dead_mask)
 {
-    bool found_cycle = false;
+    int cycles = 0;
+    unsigned long long seen = 0;    /* önceki zincirlerde gezilenler */
 
-    for (int i = 0; i < n && !found_cycle; i++) {
+    /* Döngülerde hep aynı iş parçacığı kaybetmesin diye kurban sırayla
+     * seçilir. Sayaç tarama başına bir kez artar: döngü başına artsaydı iki
+     * döngü varken her birinde hep aynı sıradaki kurban olurdu. */
+    long round = atomic_load(&victim_round);
+
+    for (int i = 0; i < n; i++) {
         if (!(dead_mask & (1ULL << i))) continue;
-        if (snap[i].kind != WAIT_LOCK) continue;
 
         int path[MAX_THREADS];
         int path_buf[MAX_THREADS];
-        unsigned long long visited = 0;
+        unsigned long long on_path = 0;
         int len = 0;
         int cur = i;
         int cycle_start_idx = -1;
 
-        while (len < MAX_THREADS) {
-            if (snap[cur].kind != WAIT_LOCK) break; /* zincir koptu, kilit döngüsü değil */
-
-            if (visited & (1ULL << cur)) {
+        while (snap[cur].kind == WAIT_LOCK && !(seen & (1ULL << cur))) {
+            if (on_path & (1ULL << cur)) {
                 for (int k = 0; k < len; k++) {
                     if (path[k] == cur) { cycle_start_idx = k; break; }
                 }
                 break;
             }
 
-            visited |= (1ULL << cur);
+            on_path |= (1ULL << cur);
             int buf = snap[cur].buf;
             path[len] = cur;
             path_buf[len] = buf;
@@ -154,9 +161,10 @@ static void report_lock_cycle_and_recover(const WaitState *snap, const int *owne
             if (own == NO_BUFFER) break; /* kilit sahipsiz, döngü yok */
             cur = own;
         }
+        seen |= on_path;
 
         if (cycle_start_idx < 0) continue;
-        found_cycle = true;
+        cycles++;
 
         char line[512];
         int off = snprintf(line, sizeof(line), "%s", g_cfg.threads[path[cycle_start_idx]].name);
@@ -168,22 +176,21 @@ static void report_lock_cycle_and_recover(const WaitState *snap, const int *owne
         }
         log_event("İZLEYİCİ", "Kilit döngüsü tespit edildi: %s", line);
 
-        /* Döngüde hep aynı iş parçacığı kaybetmesin diye kurbanı döngü
-         * içinde sırayla seçiyoruz (her çağrıda bir ileri kayan sayaç). */
         int cycle_len = len - cycle_start_idx;
-        long round = atomic_fetch_add(&victim_round, 1);
-        int victim_idx = cycle_start_idx + (int)(round % cycle_len);
-        int victim_tid = path[victim_idx];
+        int victim_tid = path[cycle_start_idx + (int)(round % cycle_len)];
         atomic_store(&g_cfg.threads[victim_tid].victim, true);
         log_event("İZLEYİCİ", "%s kurban seçildi: kilitlerini bırakıp yeniden deneyecek",
                    g_cfg.threads[victim_tid].name);
     }
 
-    if (!found_cycle) {
+    if (cycles > 0) {
+        atomic_fetch_add(&victim_round, 1);
+    } else {
         log_event("İZLEYİCİ",
                    "Kilitlenme tampon beklemelerinden oluşuyor (kilit döngüsü yok), "
                    "kurtarma yapılamıyor; bir kez raporlandı");
     }
+    return cycles;
 }
 
 /* Ölü kümedeki iş parçacıklarının adlarını ve her tampon için (2 ya da
@@ -282,9 +289,10 @@ static void scan_tick(void)
         if (same_episode) return;
     }
 
-    atomic_fetch_add(&detected_count, 1);
     report_blocked_and_contention(snap2, n, dead2);
-    report_lock_cycle_and_recover(snap2, owner2, n, dead2);
+    int cycles = report_lock_cycles_and_recover(snap2, owner2, n, dead2);
+    /* Birbirinden bağımsız her kilit döngüsü ayrı bir kilitlenmedir. */
+    atomic_fetch_add(&detected_count, cycles > 0 ? cycles : 1);
     last_reported_signature = dead2;
     for (int i = 0; i < n; i++) reported_seq[i] = snap2[i].seq;
 }
