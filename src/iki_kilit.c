@@ -11,9 +11,9 @@ bool iki_kilit_kipi(const Worker *w)
     return w->lock_order[0] != NO_BUFFER && w->lock_order[1] != NO_BUFFER;
 }
 
-/* Kurban seçilen iş parçacığının sayacını artırır, loglar ve diğerlerine
- * fırsat vermek için 1-5 ms rastgele bekler (hep aynı anda yeniden denenip
- * tekrar kilitlenmeyi önler). Kilit: hiçbir kilit tutulmadan çağrılır. */
+/* Kurban seçildiğini loglar ve diğerlerine fırsat vermek için 1-5 ms rastgele
+ * bekler (hep aynı anda yeniden denenip tekrar kilitlenmeyi önler). Kurban
+ * sayacını burası değil, sync_lock artırır. Kilit: hiçbir kilit tutulmadan çağrılır. */
 static void kurban_bekle(Worker *w, unsigned *seed, const Buffer *beklenen)
 {
     log_event(w->name, "kilitlenme kurbanı seçildi (%s kilidini bekliyordu); "
